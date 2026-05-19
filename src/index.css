@@ -1,0 +1,139 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  body {
+    @apply bg-nerva-gray font-sans text-nerva-navy;
+    margin: 0;
+    padding: 0;
+  }
+  ::-webkit-scrollbar {
+    width: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    @apply bg-nerva-light;
+  }
+  ::-webkit-scrollbar-thumb {
+    @apply bg-nerva-royal rounded-full;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-nerva-royal text-white px-6 py-3 rounded-nerva-sm font-semibold 
+           hover:bg-nerva-blue transition-all duration-200 shadow-nerva 
+           hover:shadow-nerva-lg active:scale-95;
+  }
+  .btn-secondary {
+    @apply bg-transparent border-2 border-nerva-royal text-nerva-royal 
+           px-6 py-3 rounded-nerva-sm font-semibold hover:bg-nerva-light 
+           transition-all duration-200;
+  }
+  .btn-teal {
+    @apply bg-nerva-teal text-white px-6 py-3 rounded-nerva-sm font-semibold 
+           hover:bg-nerva-cyan transition-all duration-200 shadow-nerva;
+  }
+  .card {
+    @apply bg-white rounded-nerva p-6 shadow-nerva border border-nerva-light;
+  }
+  .card-hover {
+    @apply card hover:shadow-nerva-lg hover:-translate-y-1 transition-all 
+           duration-200 cursor-pointer;
+  }
+  .badge-red {
+    @apply bg-red-100 text-nerva-red px-3 py-1 rounded-full text-sm font-semibold;
+  }
+  .badge-yellow {
+    @apply bg-yellow-100 text-nerva-yellow px-3 py-1 rounded-full text-sm font-semibold;
+  }
+  .badge-green {
+    @apply bg-green-100 text-nerva-green px-3 py-1 rounded-full text-sm font-semibold;
+  }
+  .sidebar-item {
+    @apply flex items-center gap-3 px-4 py-3 rounded-nerva-sm text-nerva-darkgray
+           hover:bg-nerva-light hover:text-nerva-royal transition-all duration-150
+           cursor-pointer font-medium;
+  }
+  .sidebar-item-active {
+    @apply flex items-center gap-3 px-4 py-3 rounded-nerva-sm bg-nerva-light 
+           text-nerva-royal font-semibold border-l-4 border-nerva-royal;
+  }
+  .input-field {
+    @apply w-full px-4 py-3 border border-nerva-light rounded-nerva-sm 
+           focus:outline-none focus:ring-2 focus:ring-nerva-royal focus:border-transparent
+           bg-white text-nerva-navy placeholder-nerva-darkgray transition-all duration-150;
+  }
+  .section-title {
+    @apply text-2xl font-bold text-nerva-navy mb-2;
+  }
+  .section-subtitle {
+    @apply text-nerva-darkgray mb-6;
+  }
+  .progress-bar {
+    @apply w-full bg-nerva-light rounded-full h-2;
+  }
+  .progress-fill {
+    @apply h-2 rounded-full bg-gradient-to-r from-nerva-royal to-nerva-teal 
+           transition-all duration-500;
+  }
+}
+
+/* Mobile Responsive Utilities */
+@layer utilities {
+  .safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+
+/* Mobile responsive overrides */
+@media (max-width: 768px) {
+  .section-title {
+    font-size: 1.25rem;
+  }
+
+  .card {
+    padding: 1rem;
+  }
+
+  /* Fix tables on mobile */
+  table {
+    font-size: 0.8rem;
+  }
+  table th, table td {
+    padding: 0.5rem 0.25rem;
+  }
+
+  /* N-Rush game responsive layout */
+  .flex.gap-4 > .w-2\/5,
+  .flex.gap-4 > .w-3\/5 {
+    width: 100%;
+  }
+
+  /* Fix buttons on mobile */
+  .btn-primary, .btn-secondary, .btn-teal {
+    padding: 0.625rem 1rem;
+    font-size: 0.875rem;
+  }
+
+  /* Prevent horizontal overflow */
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+/* Touch-friendly interactions */
+@media (hover: none) and (pointer: coarse) {
+  .card-hover:hover {
+    transform: none;
+  }
+  
+  button, a {
+    min-height: 44px;
+  }
+}
