@@ -5,7 +5,7 @@ import { useGamificationStore } from '../../store/gamificationStore';
 import { 
   HiHome, HiBeaker, HiMap, HiLightningBolt, HiLink, 
   HiClipboardList, HiFire, HiSparkles, HiChartBar, 
-  HiUser, HiLogout, HiLockClosed 
+  HiUser, HiLogout, HiLockClosed, HiAcademicCap, HiLightBulb 
 } from 'react-icons/hi';
 
 const Sidebar = () => {
@@ -26,6 +26,8 @@ const Sidebar = () => {
     { to: '/dashboard/nsync', label: 'N-Sync', icon: HiLink, fitur: 'nsync' },
     { to: '/dashboard/ncase', label: 'N-Case', icon: HiClipboardList, fitur: 'ncase' },
     { to: '/dashboard/nrush', label: 'N-Rush', icon: HiFire, fitur: 'nrush' },
+    { to: '/dashboard/ngrade', label: 'N-Grade', icon: HiAcademicCap, fitur: null },
+    { to: '/dashboard/ndc', label: 'N-DC', icon: HiLightBulb, fitur: null },
     { to: '/dashboard/nsense', label: 'N-Sense', icon: HiSparkles, fitur: 'nsense' },
     { to: '/dashboard/ntrack', label: 'N-Track', icon: HiChartBar, fitur: 'ntrack' },
     { to: '/dashboard/profil', label: 'Profil', icon: HiUser, fitur: null },
@@ -34,6 +36,7 @@ const Sidebar = () => {
   const dosenLinks = [
     { to: '/dosen/home', label: 'Home Dosen', icon: HiHome, fitur: null },
     { to: '/dosen/ntrack', label: 'N-Track Dosen', icon: HiChartBar, fitur: null },
+    { to: '/dosen/ntrack-grade', label: 'N-Grade Recap', icon: HiAcademicCap, fitur: null },
     { to: '/dosen/profil', label: 'Profil', icon: HiUser, fitur: null },
   ];
 

@@ -1,437 +1,375 @@
 import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { useGameStore } from '../../../store/gameStore';
-import { useProgressStore } from '../../../store/progressStore';
-import { useGamificationStore } from '../../../store/gamificationStore';
-import { useNotificationStore } from '../../../store/notificationStore';
-import { formatTimer, getTriaseBadge } from '../../../utils/helpers';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HiExclamation, HiCheck, HiX } from 'react-icons/hi';
+import { HiFire, HiClock, HiArrowLeft } from 'react-icons/hi';
 import toast from 'react-hot-toast';
 import confetti from 'canvas-confetti';
-
-const tindakanList = [
-  { id: 'O2', label: 'Berikan O2', icon: '💨', resource: 'O2' },
-  { id: 'IV', label: 'Pasang IV Line', icon: '💉', resource: 'IV' },
-  { id: 'posisi', label: 'Posisi Syok', icon: '🛏️', resource: null },
-  { id: 'obat', label: 'Injeksi Obat', icon: '💊', resource: 'obat' },
-  { id: 'monitor', label: 'Pasang Monitor', icon: '📟', resource: null },
-  { id: 'dokter', label: 'Hubungi Dokter', icon: '📞', resource: null },
-];
+import { useGameStore } from '../../../store/gameStore';
+import { useGamificationStore } from '../../../store/gamificationStore';
+import { useProgressStore } from '../../../store/progressStore';
+import { availableActions } from '../../../data/mockNRushLevels';
+import VitalSignsMonitor from '../../../components/simulation/VitalSignsMonitor';
+import ClinicalTimeline from '../../../components/simulation/ClinicalTimeline';
+import PatientCard from '../../../components/simulation/PatientCard';
+import SBARDialog from '../../../components/simulation/SBARDialog';
+import MedicationPanel from '../../../components/simulation/MedicationPanel';
 
 const NRushGame = () => {
-  const location = useLocation();
   const navigate = useNavigate();
-  const level = location.state?.level || 1;
-  const { setLastSessionData } = useProgressStore();
-  const { addXP, updateStat, checkBadges } = useGamificationStore();
-  const { addNotification } = useNotificationStore();
+  const location = useLocation();
+  const levelId = location.state?.level || 1;
 
   const {
     gameActive, gameOver, pasien, pasienDipilih, timerGlobal,
-    alatTersisa, skorAkhir, lastFeedback, riwayatKeputusan,
-    initGame, pilihPasien, lakukanTindakan,
-    tickTimer, endGame, resetGame
+    alatTersisa, riwayatKeputusan, skorAkhir, lastFeedback,
+    timelineEvents, level,
+    initGame, pilihPasien, lakukanTindakan, tickTimer, endGame, resetGame, addSbarScore,
   } = useGameStore();
 
-  const [showModal, setShowModal] = useState(false);
-  const [showReview, setShowReview] = useState(false);
+  const { addXP, checkBadges } = useGamificationStore();
+  const { setLastSessionData, unlockFitur } = useProgressStore();
+  const [showSBAR, setShowSBAR] = useState(false);
+  const [showMedPanel, setShowMedPanel] = useState(false);
+  const [xpAwarded, setXpAwarded] = useState(false);
 
+  // Start game on mount
   useEffect(() => {
-    initGame(level);
+    initGame(levelId);
     return () => resetGame();
-  }, [level]);
+  }, [levelId]);
 
+  // Timer tick
   useEffect(() => {
-    if (!gameActive) return;
-    const interval = setInterval(() => {
-      tickTimer();
-    }, 1000);
+    if (!gameActive || gameOver) return;
+    const interval = setInterval(tickTimer, 1000);
     return () => clearInterval(interval);
-  }, [gameActive]);
+  }, [gameActive, gameOver]);
 
+  // Check if all patients treated → end game
   useEffect(() => {
-    if (gameOver && !showModal) {
-      // Save session data for N-Sense
-      const tertangani = pasien.filter(p => p.tertangani).length;
+    if (gameActive && pasien.length > 0 && pasien.every(p => p.tertangani)) {
+      setTimeout(() => endGame(), 500);
+    }
+  }, [pasien, gameActive]);
+
+  // Award XP on game over
+  useEffect(() => {
+    if (gameOver && skorAkhir !== null && !xpAwarded) {
+      setXpAwarded(true);
+      const xp = Math.round(40 * (skorAkhir / 100));
+      if (xp > 0) {
+        addXP(xp, 'N-Rush');
+        toast.success(`+${xp} XP dari N-Rush!`);
+      }
+      checkBadges();
+      unlockFitur('nsense');
+
       setLastSessionData({
-        fitur: 'N-Rush',
-        judul: `Level ${level} — IGD Shift`,
-        skor: skorAkhir || 0,
-        benar: tertangani,
-        total: pasien.length,
-        answers: riwayatKeputusan.map(k => ({
-          teks: `${k.pasienNama}: ${k.tindakan}`,
-          benar: k.benar,
-          feedback: k.feedback,
+        type: 'N-Rush Emergency',
+        score: skorAkhir,
+        level: level,
+        decisions: riwayatKeputusan,
+        patients: pasien.map(p => ({
+          nama: p.nama, kondisi: p.kondisi, prioritas: p.prioritas,
+          skor: p.skor, tertangani: p.tertangani,
         })),
-        waktu: new Date().toLocaleString('id-ID'),
+        timeUsed: pasien.length > 0 ? (pasien[0].maxTimer * pasien.length - timerGlobal) : 0,
       });
 
-      // Gamification: award XP
-      const skor = skorAkhir || 0;
-      const xpEarned = Math.round(40 * (skor / 100));
-      addXP(xpEarned, `N-Rush: Level ${level}`);
-      updateStat('totalSesi', (v) => v + 1);
-      if (skor > 0) updateStat('bestNRush', (v) => Math.max(v, skor));
-      if (skor === 100) updateStat('hasPerfect', true);
-
-      const newBadges = checkBadges();
-      if (newBadges.length > 0) {
-        confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
-        addNotification({ tipe: 'badge', icon: '🏅', judul: 'Badge Baru!', pesan: 'Kamu mendapatkan badge baru dari N-Rush! Cek di Profil.' });
+      if (skorAkhir >= 80) {
+        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
       }
-      if (skor >= 80) {
-        confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
-      }
-
-      toast.success(`+${xpEarned} XP dari N-Rush!`, { icon: '⚡' });
-      setShowModal(true);
     }
-  }, [gameOver]);
+  }, [gameOver, skorAkhir]);
 
-  const selectedPasien = pasien.find(p => p.id === pasienDipilih);
-  const tertangani = pasien.filter(p => p.tertangani).length;
-  const allDone = tertangani === pasien.length;
+  const selectedPatient = pasien.find(p => p.id === pasienDipilih);
+  const formatTimer = (s) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
 
-  const handleTindakan = (tindakan) => {
-    if (tindakan.resource && alatTersisa[tindakan.resource] <= 0) {
-      toast.error(`${tindakan.icon} ${tindakan.resource} sudah habis!`);
-      return;
-    }
-    lakukanTindakan(tindakan.id);
-  };
+  // Filter actions for current level
+  const gameActions = availableActions.filter(a => {
+    // Show CPR/defib only for code blue level
+    if (['cpr', 'defib'].includes(a.id) && level < 5) return false;
+    if (a.id === 'suction') return false; // Simplify
+    if (a.id === 'sbar') return false; // SBAR is separate button
+    return true;
+  });
 
-  const handleEndShift = () => {
-    endGame();
-    setShowModal(true);
-  };
+  // =========== GAME OVER SCREEN ===========
+  if (gameOver) {
+    const correctCount = riwayatKeputusan.filter(k => k.benar).length;
+    const wrongCount = riwayatKeputusan.filter(k => !k.benar).length;
+    const totalPatients = pasien.length;
+    const treated = pasien.filter(p => p.tertangani).length;
 
-  // Auto-end when all patients handled
-  useEffect(() => {
-    if (allDone && gameActive) {
-      endGame();
-      setShowModal(true);
-    }
-  }, [allDone, gameActive]);
+    return (
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="max-w-2xl mx-auto space-y-6">
+        <div className="text-center">
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: 'spring', stiffness: 200 }}
+            className={`w-24 h-24 mx-auto rounded-full flex items-center justify-center text-4xl font-bold ${
+              skorAkhir >= 80 ? 'bg-green-500/20 text-green-400' : skorAkhir >= 60 ? 'bg-yellow-500/20 text-yellow-400' : 'bg-red-500/20 text-red-400'
+            }`}
+          >
+            {skorAkhir}
+          </motion.div>
+          <h2 className="text-xl font-bold text-white mt-3">
+            {skorAkhir >= 80 ? '🎉 Excellent!' : skorAkhir >= 60 ? '👍 Good Job!' : '💪 Keep Trying!'}
+          </h2>
+          <p className="text-sm text-nerva-darkgray">Level {level} — N-Rush Emergency Simulation</p>
+        </div>
 
-  const timerColor = timerGlobal > 120 ? 'text-nerva-green' : timerGlobal > 60 ? 'text-nerva-yellow' : 'text-nerva-red';
+        {/* Stats */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          {[
+            { label: 'Pasien Ditangani', value: `${treated}/${totalPatients}`, color: 'text-green-400' },
+            { label: 'Keputusan Tepat', value: correctCount, color: 'text-blue-400' },
+            { label: 'Keputusan Salah', value: wrongCount, color: 'text-red-400' },
+            { label: 'XP Diperoleh', value: `+${Math.round(40 * (skorAkhir / 100))}`, color: 'text-nerva-teal' },
+          ].map((stat, i) => (
+            <div key={i} className="card text-center">
+              <p className={`text-xl font-bold ${stat.color}`}>{stat.value}</p>
+              <p className="text-xs text-nerva-darkgray">{stat.label}</p>
+            </div>
+          ))}
+        </div>
 
-  return (
-    <div className="space-y-4">
-      {/* Game Top Bar */}
-      <div className="bg-nerva-navy rounded-nerva p-4 flex flex-wrap items-center justify-between gap-3 text-white">
-        <div className="flex items-center gap-3">
-          <span className="text-2xl">🏥</span>
-          <div>
-            <p className="font-bold">IGD SHIFT — Level {level}</p>
-            <p className="text-xs text-nerva-darkgray">{tertangani}/{pasien.length} pasien tertangani</p>
+        {/* Decision Review */}
+        <div className="card">
+          <h3 className="text-sm font-bold text-white mb-3">📋 Review Keputusan</h3>
+          <div className="space-y-2 max-h-60 overflow-y-auto">
+            {riwayatKeputusan.map((k, i) => (
+              <div key={i} className={`flex items-start gap-2 p-2 rounded-lg text-xs ${
+                k.benar ? 'bg-green-500/10' : 'bg-red-500/10'
+              }`}>
+                <span>{k.benar ? '✅' : '❌'}</span>
+                <div>
+                  <span className="text-white font-medium">{k.pasienNama}</span>
+                  <span className="text-nerva-darkgray"> → {k.tindakan}</span>
+                  <p className="text-nerva-darkgray mt-0.5">{k.feedback}</p>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
 
-        <div className="flex items-center gap-6 flex-wrap">
-          {/* Timer */}
-          <div className="text-center">
-            <p className="text-xs text-nerva-darkgray">Waktu</p>
-            <p className={`text-2xl font-mono font-bold ${timerColor}`}>
-              {formatTimer(timerGlobal)}
-            </p>
+        {/* Actions */}
+        <div className="flex gap-3">
+          <button onClick={() => { resetGame(); initGame(levelId); setXpAwarded(false); }}
+            className="flex-1 btn-primary py-3">🔄 Ulangi Level</button>
+          <button onClick={() => navigate('/dashboard/nrush')}
+            className="flex-1 btn-secondary py-3">← Kembali</button>
+          <button onClick={() => navigate('/dashboard/nsense')}
+            className="flex-1 py-3 rounded-xl bg-gradient-to-r from-purple-500 to-pink-500 text-white font-semibold text-sm hover:shadow-lg transition-all">
+            🧠 N-Sense
+          </button>
+        </div>
+      </motion.div>
+    );
+  }
+
+  // =========== MAIN GAME UI ===========
+  return (
+    <div className="space-y-3">
+      {/* Top Bar: Timer + Level + Score */}
+      <div className="flex items-center justify-between bg-nerva-navy/80 rounded-xl border border-nerva-blue/20 px-4 py-3">
+        <button onClick={() => { resetGame(); navigate('/dashboard/nrush'); }}
+          className="text-nerva-darkgray hover:text-white transition-colors">
+          <HiArrowLeft className="text-lg" />
+        </button>
+
+        <div className="flex items-center gap-2">
+          <HiFire className="text-red-400" />
+          <span className="text-sm font-bold text-white">Level {level}</span>
+        </div>
+
+        <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-sm font-bold ${
+          timerGlobal <= 60 ? 'bg-red-500/20 text-red-400 animate-pulse' : timerGlobal <= 120 ? 'bg-yellow-500/20 text-yellow-400' : 'bg-nerva-blue/20 text-white'
+        }`}>
+          <HiClock className="text-xs" />
+          {formatTimer(timerGlobal)}
+        </div>
+      </div>
+
+      {/* Main Game Layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        {/* LEFT: Patient List */}
+        <div className="lg:col-span-3 space-y-2">
+          <h3 className="text-xs font-bold text-nerva-darkgray uppercase tracking-wider px-1">
+            Pasien ({pasien.filter(p => p.tertangani).length}/{pasien.length} ditangani)
+          </h3>
+          <div className="space-y-2">
+            {pasien.map((p) => (
+              <PatientCard
+                key={p.id}
+                patient={p}
+                isSelected={pasienDipilih === p.id}
+                onSelect={pilihPasien}
+              />
+            ))}
           </div>
 
           {/* Resources */}
-          <div className="flex gap-3 text-sm">
-            <span title="Oksigen">💨 O2({alatTersisa.O2})</span>
-            <span title="IV Line">💉 IV({alatTersisa.IV})</span>
-            <span title="Obat">💊 Obat({alatTersisa.obat})</span>
-            <span title="AED">⚡ AED({alatTersisa.AED})</span>
-          </div>
-
-          <button onClick={handleEndShift} className="bg-nerva-red/20 text-nerva-red px-3 py-1 rounded-full text-xs font-semibold hover:bg-nerva-red/30">
-            Akhiri Shift
-          </button>
-        </div>
-      </div>
-
-      {/* Action Feedback Banner */}
-      <AnimatePresence>
-        {lastFeedback && (
-          <motion.div
-            initial={{ opacity: 0, y: -10, height: 0 }}
-            animate={{ opacity: 1, y: 0, height: 'auto' }}
-            exit={{ opacity: 0, y: -10, height: 0 }}
-            className={`rounded-nerva-sm p-3 flex items-center gap-3 text-sm font-medium ${
-              lastFeedback.tipe === 'benar'
-                ? 'bg-green-50 border border-nerva-green text-nerva-green'
-                : lastFeedback.tipe === 'salah'
-                  ? 'bg-red-50 border border-nerva-red text-nerva-red'
-                  : 'bg-blue-50 border border-nerva-royal text-nerva-royal'
-            }`}>
-            {lastFeedback.tipe === 'benar' ? <HiCheck className="text-lg flex-shrink-0" /> : <HiX className="text-lg flex-shrink-0" />}
-            <span>{lastFeedback.pesan}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Main Game Area */}
-      <div className="flex gap-4 max-md:flex-col" style={{ minHeight: 'calc(100vh - 280px)' }}>
-        {/* Left Panel — Patient List */}
-        <div className="w-2/5 max-md:w-full space-y-3 overflow-y-auto pr-1" style={{ maxHeight: 'calc(100vh - 280px)' }}>
-          <h3 className="text-sm font-bold text-nerva-navy uppercase tracking-wide">Daftar Pasien</h3>
-          
-          {pasien.map((p) => {
-            const badge = getTriaseBadge(p.prioritas);
-            const healthPct = (p.healthTimer / p.maxTimer) * 100;
-            const isSelected = pasienDipilih === p.id;
-            const actionsCount = p.tindakanDilakukan?.length || 0;
-
-            return (
-              <motion.div key={p.id}
-                onClick={() => !p.tertangani && pilihPasien(p.id)}
-                className={`rounded-nerva-sm p-4 border-2 transition-all cursor-pointer
-                           ${p.tertangani
-                            ? 'bg-green-50 border-nerva-green opacity-70'
-                            : isSelected
-                              ? 'bg-nerva-light border-nerva-royal shadow-nerva'
-                              : p.memburuk
-                                ? 'bg-red-50 border-nerva-red animate-pulse'
-                                : 'bg-white border-nerva-light hover:border-nerva-royal hover:shadow-nerva'
-                           }`}>
-                <div className="flex items-center justify-between mb-2">
-                  <div>
-                    <p className="font-bold text-nerva-navy text-sm">{p.nama}, {p.usia} thn</p>
-                    <p className="text-xs text-nerva-darkgray">{p.kondisi}</p>
-                  </div>
-                  <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${badge.color}`}>
-                    {badge.label}
-                  </span>
+          <div className="card p-3">
+            <h4 className="text-xs font-bold text-white mb-2">📦 Resources</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {Object.entries(alatTersisa).map(([key, val]) => (
+                <div key={key} className={`text-xs px-2 py-1.5 rounded-lg border ${
+                  val <= 0 ? 'border-red-500/30 bg-red-500/10 text-red-400' : 'border-nerva-blue/20 bg-nerva-blue/5 text-white'
+                }`}>
+                  <span className="font-mono font-bold">{val}x</span> {key}
                 </div>
-
-                {p.tertangani ? (
-                  <div className="flex items-center justify-between">
-                    <p className="text-xs text-nerva-green font-semibold">✅ Tertangani</p>
-                    <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${
-                      p.skor >= 80 ? 'bg-green-100 text-nerva-green' : p.skor >= 50 ? 'bg-yellow-100 text-nerva-yellow' : 'bg-red-100 text-nerva-red'
-                    }`}>{p.skor}%</span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="w-full bg-gray-200 rounded-full h-2 mb-1">
-                      <div className={`h-2 rounded-full transition-all duration-500 ${
-                        healthPct > 50 ? 'bg-nerva-green' : healthPct > 25 ? 'bg-nerva-yellow' : 'bg-nerva-red'
-                      }`} style={{ width: `${healthPct}%` }} />
-                    </div>
-                    <div className="flex justify-between text-xs">
-                      <span className="text-nerva-darkgray">
-                        {actionsCount > 0 ? `${actionsCount} tindakan` : 'Health'}
-                      </span>
-                      {p.memburuk && (
-                        <span className="text-nerva-red font-semibold flex items-center gap-1">
-                          <HiExclamation /> Kritis!
-                        </span>
-                      )}
-                    </div>
-                  </>
-                )}
-
-                <div className="flex gap-2 mt-2 text-xs text-nerva-darkgray">
-                  <span>SpO2: {p.vital.SpO2}%</span>
-                  <span>•</span>
-                  <span>Nadi: {p.vital.nadi}</span>
-                </div>
-              </motion.div>
-            );
-          })}
-        </div>
-
-        {/* Right Panel — Actions */}
-        <div className="w-3/5 max-md:w-full">
-          {!selectedPasien ? (
-            <div className="card h-full flex flex-col items-center justify-center text-center py-20">
-              <span className="text-6xl mb-4">👈</span>
-              <h3 className="text-xl font-bold text-nerva-navy mb-2">Pilih Pasien</h3>
-              <p className="text-nerva-darkgray">Klik pasien di panel kiri untuk melihat detail dan melakukan tindakan</p>
+              ))}
             </div>
-          ) : (
-            <div className="card space-y-6">
-              {/* Patient Detail */}
-              <div className="border-b border-nerva-light pb-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-xl font-bold text-nerva-navy">
-                    {selectedPasien.nama}, {selectedPasien.usia} tahun
+          </div>
+        </div>
+
+        {/* CENTER: Selected Patient + Actions */}
+        <div className="lg:col-span-6 space-y-3">
+          {selectedPatient ? (
+            <>
+              {/* Patient Info */}
+              <div className="card p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-sm font-bold text-white">
+                    {selectedPatient.nama} ({selectedPatient.gender === 'L' ? '♂' : '♀'}, {selectedPatient.usia} thn)
                   </h3>
-                  <span className={`text-sm font-bold px-3 py-1 rounded-full ${getTriaseBadge(selectedPasien.prioritas).color}`}>
-                    {getTriaseBadge(selectedPasien.prioritas).label}
+                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    selectedPatient.prioritas === 'merah' ? 'bg-red-500 text-white' :
+                    selectedPatient.prioritas === 'kuning' ? 'bg-yellow-500 text-black' :
+                    'bg-green-500 text-white'
+                  }`}>
+                    {selectedPatient.prioritas.toUpperCase()}
                   </span>
                 </div>
-                <p className="text-nerva-darkgray mb-3">{selectedPasien.kondisi}</p>
-                
-                <div className="grid grid-cols-4 gap-2">
-                  <div className="bg-nerva-gray rounded-nerva-sm p-3 text-center">
-                    <p className="text-xs text-nerva-darkgray">SpO2</p>
-                    <p className="font-bold text-nerva-navy">{selectedPasien.vital.SpO2}%</p>
-                  </div>
-                  <div className="bg-nerva-gray rounded-nerva-sm p-3 text-center">
-                    <p className="text-xs text-nerva-darkgray">TD</p>
-                    <p className="font-bold text-nerva-navy">{selectedPasien.vital.TD}</p>
-                  </div>
-                  <div className="bg-nerva-gray rounded-nerva-sm p-3 text-center">
-                    <p className="text-xs text-nerva-darkgray">Nadi</p>
-                    <p className="font-bold text-nerva-navy">{selectedPasien.vital.nadi}</p>
-                  </div>
-                  <div className="bg-nerva-gray rounded-nerva-sm p-3 text-center">
-                    <p className="text-xs text-nerva-darkgray">RR</p>
-                    <p className="font-bold text-nerva-navy">{selectedPasien.vital.RR}</p>
-                  </div>
-                </div>
+                <p className="text-xs text-gray-300">{selectedPatient.kondisi}</p>
               </div>
 
-              {/* Actions Done */}
-              {selectedPasien.tindakanDilakukan?.length > 0 && (
-                <div>
-                  <p className="text-xs text-nerva-darkgray mb-2 font-semibold">Tindakan yang sudah dilakukan:</p>
-                  <div className="flex flex-wrap gap-2">
-                    {selectedPasien.tindakanDilakukan.map((t) => {
-                      const isCorrect = selectedPasien.tindakanBenar?.includes(t);
-                      const tInfo = tindakanList.find(tl => tl.id === t);
-                      return (
-                        <span key={t} className={`text-xs px-3 py-1 rounded-full font-medium ${
-                          isCorrect ? 'bg-green-100 text-nerva-green' : 'bg-red-100 text-nerva-red'
-                        }`}>
-                          {tInfo?.icon} {tInfo?.label} {isCorrect ? '✓' : '✗'}
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+              {/* Vital Signs Monitor */}
+              <VitalSignsMonitor patient={selectedPatient} />
 
-              {/* Action Grid */}
+              {/* Action Feedback */}
+              <AnimatePresence mode="wait">
+                {lastFeedback && (
+                  <motion.div
+                    key={lastFeedback.pesan}
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    className={`p-3 rounded-xl text-xs border ${
+                      lastFeedback.tipe === 'benar' ? 'bg-green-500/10 border-green-500/30 text-green-300' :
+                      lastFeedback.tipe === 'salah' ? 'bg-red-500/10 border-red-500/30 text-red-300' :
+                      'bg-blue-500/10 border-blue-500/30 text-blue-300'
+                    }`}
+                  >
+                    {lastFeedback.pesan}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* Action Buttons */}
               <div>
-                <h4 className="font-bold text-nerva-navy mb-3">Pilih Tindakan:</h4>
-                <div className="grid grid-cols-2 gap-3">
-                  {tindakanList.map((t) => {
-                    const disabled = t.resource && alatTersisa[t.resource] <= 0;
-                    const alreadyDone = selectedPasien.tindakanDilakukan?.includes(t.id);
+                <h4 className="text-xs font-bold text-nerva-darkgray uppercase tracking-wider mb-2">Tindakan</h4>
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+                  {gameActions.map((action) => {
+                    const alreadyDone = selectedPatient.tindakanDilakukan?.includes(action.id);
+                    const noResource = (action.id === 'O2' && alatTersisa.O2 <= 0) ||
+                                       (action.id === 'IV' && alatTersisa.IV <= 0) ||
+                                       (action.id === 'obat' && alatTersisa.obat <= 0) ||
+                                       (action.id === 'defib' && alatTersisa.AED <= 0);
                     return (
-                      <button key={t.id}
-                        onClick={() => handleTindakan(t)}
-                        disabled={disabled || alreadyDone}
-                        className={`p-4 rounded-nerva-sm border-2 text-left transition-all
-                                   ${alreadyDone
-                                    ? 'border-gray-200 bg-gray-50 opacity-40 cursor-not-allowed'
-                                    : disabled
-                                      ? 'border-gray-200 bg-gray-50 opacity-50 cursor-not-allowed'
-                                      : 'border-nerva-light hover:border-nerva-royal hover:bg-nerva-light hover:shadow-nerva cursor-pointer active:scale-95'
-                                   }`}>
-                        <span className="text-2xl block mb-1">{t.icon}</span>
-                        <p className="font-semibold text-nerva-navy text-sm">{t.label}</p>
-                        {alreadyDone ? (
-                          <p className="text-xs text-nerva-darkgray">Sudah dilakukan</p>
-                        ) : t.resource ? (
-                          <p className="text-xs text-nerva-darkgray">Tersisa: {alatTersisa[t.resource]}</p>
-                        ) : null}
-                      </button>
+                      <motion.button
+                        key={action.id}
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={() => lakukanTindakan(action.id)}
+                        disabled={alreadyDone || selectedPatient.tertangani || noResource}
+                        className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-medium transition-all ${
+                          alreadyDone
+                            ? 'border-green-500/20 bg-green-500/5 text-green-400/50 cursor-not-allowed'
+                            : noResource
+                              ? 'border-red-500/20 bg-red-500/5 text-red-400/50 cursor-not-allowed'
+                              : 'border-nerva-blue/30 bg-nerva-blue/10 text-white hover:border-nerva-teal/50 hover:bg-nerva-teal/10 cursor-pointer'
+                        }`}
+                      >
+                        <span className="text-base">{action.icon}</span>
+                        <span>{action.label}</span>
+                      </motion.button>
                     );
                   })}
+
+                  {/* SBAR Button */}
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setShowSBAR(true)}
+                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-medium hover:border-amber-500/50 cursor-pointer"
+                  >
+                    <span className="text-base">📋</span>
+                    <span>Lapor SBAR</span>
+                  </motion.button>
+
+                  {/* Medication Button */}
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setShowMedPanel(true)}
+                    className="flex items-center gap-2 px-3 py-2.5 rounded-xl border border-purple-500/30 bg-purple-500/10 text-purple-300 text-xs font-medium hover:border-purple-500/50 cursor-pointer"
+                  >
+                    <span className="text-base">💊</span>
+                    <span>Obat Detail</span>
+                  </motion.button>
                 </div>
               </div>
+            </>
+          ) : (
+            <div className="card p-8 text-center">
+              <p className="text-4xl mb-3">👈</p>
+              <h3 className="text-sm font-bold text-white">Pilih Pasien</h3>
+              <p className="text-xs text-nerva-darkgray mt-1">
+                Klik pasien di panel kiri untuk mulai memberikan tindakan
+              </p>
             </div>
           )}
         </div>
+
+        {/* RIGHT: Empty on mobile, visible on desktop for spacing */}
+        <div className="lg:col-span-3 hidden lg:block" />
       </div>
 
-      {/* Game Over Modal */}
-      <AnimatePresence>
-        {showModal && (
-          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4">
-            <motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }}
-              className="bg-white rounded-nerva p-8 max-w-lg w-full text-center max-h-[90vh] overflow-y-auto">
-              
-              {!showReview ? (
-                <>
-                  <span className="text-6xl block mb-4">
-                    {(skorAkhir || 0) >= 70 ? '🎉' : '💪'}
-                  </span>
-                  <h2 className="text-2xl font-bold text-nerva-navy mb-2">
-                    {allDone ? 'Shift Selesai!' : 'Waktu Habis!'}
-                  </h2>
-                  <p className="text-5xl font-extrabold text-nerva-royal mb-2">
-                    {skorAkhir || 0}%
-                  </p>
-                  <p className="text-nerva-darkgray mb-4">
-                    {tertangani} dari {pasien.length} pasien berhasil ditangani
-                  </p>
+      {/* Bottom: Timeline */}
+      <ClinicalTimeline events={timelineEvents} />
 
-                  {/* Per-patient scores */}
-                  <div className="space-y-2 mb-6 text-left">
-                    {pasien.map(p => (
-                      <div key={p.id} className="flex items-center justify-between p-3 bg-nerva-gray rounded-nerva-sm">
-                        <div>
-                          <p className="text-sm font-semibold text-nerva-navy">{p.nama}</p>
-                          <p className="text-xs text-nerva-darkgray">{p.kondisi}</p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className={`text-sm font-bold ${
-                            p.skor >= 80 ? 'text-nerva-green' : p.skor >= 50 ? 'text-nerva-yellow' : 'text-nerva-red'
-                          }`}>{p.skor}%</span>
-                          {p.tertangani ? (
-                            <span className="text-xs bg-green-100 text-nerva-green px-2 py-0.5 rounded-full">✓</span>
-                          ) : (
-                            <span className="text-xs bg-red-100 text-nerva-red px-2 py-0.5 rounded-full">✗</span>
-                          )}
-                        </div>
-                      </div>
-                    ))}
-                  </div>
+      {/* End Game Button */}
+      <div className="text-center">
+        <button onClick={endGame}
+          className="text-xs text-nerva-darkgray hover:text-red-400 transition-colors underline">
+          Akhiri Simulasi Sekarang
+        </button>
+      </div>
 
-                  <div className="space-y-3">
-                    <button onClick={() => setShowReview(true)}
-                      className="btn-secondary w-full">
-                      📋 Review Keputusan
-                    </button>
-                    <button onClick={() => navigate('/dashboard/nsense')}
-                      className="btn-teal w-full">
-                      🧠 Lihat Feedback di N-Sense
-                    </button>
-                    <button onClick={() => { resetGame(); initGame(level); setShowModal(false); setShowReview(false); }}
-                      className="btn-primary w-full">
-                      🔄 Coba Lagi
-                    </button>
-                    <button onClick={() => { resetGame(); navigate('/dashboard/nrush'); }}
-                      className="text-nerva-darkgray text-sm hover:text-nerva-royal transition-colors">
-                      Kembali ke pemilihan level
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <h2 className="text-xl font-bold text-nerva-navy mb-4">📋 Review Keputusan</h2>
-                  <div className="space-y-2 text-left mb-6 max-h-[50vh] overflow-y-auto">
-                    {riwayatKeputusan.map((k, i) => (
-                      <div key={i} className={`p-3 rounded-nerva-sm border text-sm ${
-                        k.benar ? 'bg-green-50 border-nerva-green' : 'bg-red-50 border-nerva-red'
-                      }`}>
-                        <div className="flex items-center gap-2 mb-1">
-                          <span>{k.benar ? '✅' : '❌'}</span>
-                          <span className="font-semibold text-nerva-navy">{k.pasienNama}</span>
-                          <span className="text-nerva-darkgray">→</span>
-                          <span className="font-medium">{k.tindakan}</span>
-                        </div>
-                        <p className={`text-xs ${k.benar ? 'text-nerva-green' : 'text-nerva-red'}`}>
-                          {k.feedback}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                  <button onClick={() => setShowReview(false)} className="btn-primary w-full">
-                    ← Kembali
-                  </button>
-                </>
-              )}
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
+      {/* Dialogs */}
+      <SBARDialog
+        isOpen={showSBAR}
+        onClose={() => setShowSBAR(false)}
+        patient={selectedPatient}
+        onSubmit={(data) => {
+          addSbarScore(data.score);
+          toast.success(`SBAR Score: ${data.score}/100`);
+          setShowSBAR(false);
+        }}
+      />
+      <MedicationPanel
+        isOpen={showMedPanel}
+        onClose={() => setShowMedPanel(false)}
+        patient={selectedPatient}
+        onAdminister={(data) => {
+          lakukanTindakan('obat');
+          toast.success('Obat berhasil diadministrasikan!');
+          setShowMedPanel(false);
+        }}
+      />
     </div>
   );
 };

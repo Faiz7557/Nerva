@@ -1,0 +1,192 @@
+import { motion } from 'framer-motion';
+import { useNavigate } from 'react-router-dom';
+import { HiArrowLeft, HiAcademicCap, HiChevronDown, HiChevronUp } from 'react-icons/hi';
+import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend, ResponsiveContainer } from 'recharts';
+import { dataMahasiswaDosen } from '../../../data/mockPerforma';
+import { competencyAreas, benchmarks } from '../../../data/mockAssessment';
+import { useState } from 'react';
+
+// Mock competency data per student
+const generateStudentCompetency = (akurasi) => {
+  const base = akurasi;
+  return competencyAreas.reduce((acc, area) => {
+    acc[area.id] = Math.min(100, Math.max(30, base + Math.floor(Math.random() * 20 - 10)));
+    return acc;
+  }, {});
+};
+
+const NTrackDosenGrade = () => {
+  const navigate = useNavigate();
+  const [sortBy, setSortBy] = useState('avgScore');
+  const [sortDir, setSortDir] = useState('desc');
+
+  // Generate mock competency data for each student
+  const students = dataMahasiswaDosen.map(m => {
+    const competency = generateStudentCompetency(m.akurasi);
+    const avgScore = Math.round(Object.values(competency).reduce((s, v) => s + v, 0) / 7);
+    const eligible = Object.values(competency).every(s => s >= 70);
+    return { ...m, competency, avgScore, eligible };
+  });
+
+  // Class average
+  const classAvg = {};
+  competencyAreas.forEach(area => {
+    classAvg[area.id] = Math.round(students.reduce((s, st) => s + st.competency[area.id], 0) / students.length);
+  });
+
+  const radarData = competencyAreas.map(area => ({
+    area: area.nama.length > 15 ? area.nama.substring(0, 15) + '...' : area.nama,
+    'Rata-rata Kelas': classAvg[area.id],
+    Benchmark: benchmarks.institusi,
+  }));
+
+  // Sort
+  const toggleSort = (field) => {
+    if (sortBy === field) setSortDir(sortDir === 'asc' ? 'desc' : 'asc');
+    else { setSortBy(field); setSortDir('desc'); }
+  };
+
+  const sorted = [...students].sort((a, b) => {
+    const mul = sortDir === 'asc' ? 1 : -1;
+    return (a[sortBy] - b[sortBy]) * mul;
+  });
+
+  const eligibleCount = students.filter(s => s.eligible).length;
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+      <button onClick={() => navigate('/dosen/home')} className="flex items-center gap-2 text-nerva-darkgray hover:text-white text-sm">
+        <HiArrowLeft /> Kembali
+      </button>
+
+      <div>
+        <h1 className="section-title flex items-center gap-2">
+          <HiAcademicCap className="text-nerva-teal" /> N-Grade Recap — Kompetensi Kelas
+        </h1>
+        <p className="section-subtitle">Rekapitulasi skor kompetensi seluruh mahasiswa di 7 area keperawatan.</p>
+      </div>
+
+      {/* Summary */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="card p-4 text-center">
+          <p className="text-xl font-bold text-white">{students.length}</p>
+          <p className="text-[10px] text-nerva-darkgray">Total Mahasiswa</p>
+        </div>
+        <div className="card p-4 text-center">
+          <p className="text-xl font-bold text-nerva-teal">
+            {Math.round(students.reduce((s, st) => s + st.avgScore, 0) / students.length)}
+          </p>
+          <p className="text-[10px] text-nerva-darkgray">Rata-rata Kelas</p>
+        </div>
+        <div className="card p-4 text-center">
+          <p className="text-xl font-bold text-green-400">{eligibleCount}</p>
+          <p className="text-[10px] text-nerva-darkgray">Eligible Sertifikat</p>
+        </div>
+        <div className="card p-4 text-center">
+          <p className="text-xl font-bold text-red-400">{students.length - eligibleCount}</p>
+          <p className="text-[10px] text-nerva-darkgray">Belum Eligible</p>
+        </div>
+      </div>
+
+      {/* Class Radar */}
+      <div className="card p-5">
+        <h3 className="text-sm font-bold text-white mb-3">📊 Peta Kompetensi Kelas (Rata-rata)</h3>
+        <div className="w-full h-64">
+          <ResponsiveContainer>
+            <RadarChart data={radarData}>
+              <PolarGrid stroke="#1A3A6E" />
+              <PolarAngleAxis dataKey="area" tick={{ fontSize: 9, fill: '#8896A6' }} />
+              <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 8, fill: '#8896A6' }} />
+              <Radar name="Rata-rata Kelas" dataKey="Rata-rata Kelas" stroke="#0ABFBC" fill="#0ABFBC" fillOpacity={0.3} />
+              <Radar name="Benchmark" dataKey="Benchmark" stroke="#1E5FBB" fill="transparent" strokeDasharray="5 5" />
+              <Legend wrapperStyle={{ fontSize: '11px' }} />
+            </RadarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Student Table */}
+      <div className="card p-5">
+        <h3 className="text-sm font-bold text-white mb-3">📋 Skor Per Mahasiswa</h3>
+        <div className="overflow-x-auto">
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b border-nerva-blue/20">
+                <th className="text-left py-2 px-2 text-nerva-darkgray font-medium">Nama</th>
+                <th className="text-center py-2 px-1 text-nerva-darkgray font-medium cursor-pointer hover:text-white"
+                  onClick={() => toggleSort('avgScore')}>
+                  <span className="flex items-center justify-center gap-0.5">
+                    Skor {sortBy === 'avgScore' && (sortDir === 'desc' ? <HiChevronDown /> : <HiChevronUp />)}
+                  </span>
+                </th>
+                {competencyAreas.map(area => (
+                  <th key={area.id} className="text-center py-2 px-1 text-nerva-darkgray font-medium" title={area.nama}>
+                    {area.icon}
+                  </th>
+                ))}
+                <th className="text-center py-2 px-1 text-nerva-darkgray font-medium">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sorted.map(st => (
+                <tr key={st.id} className="border-b border-nerva-blue/10 hover:bg-nerva-blue/5 cursor-pointer"
+                  onClick={() => navigate(`/dosen/mahasiswa/${st.id}`)}>
+                  <td className="py-2 px-2 text-white font-medium">{st.nama}</td>
+                  <td className="py-2 px-1 text-center">
+                    <span className={`font-bold ${st.avgScore >= 80 ? 'text-green-400' : st.avgScore >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
+                      {st.avgScore}
+                    </span>
+                  </td>
+                  {competencyAreas.map(area => (
+                    <td key={area.id} className="py-2 px-1 text-center">
+                      <span className={`${
+                        st.competency[area.id] >= 80 ? 'text-green-400' :
+                        st.competency[area.id] >= 70 ? 'text-yellow-400' : 'text-red-400'
+                      }`}>
+                        {st.competency[area.id]}
+                      </span>
+                    </td>
+                  ))}
+                  <td className="py-2 px-1 text-center">
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                      st.eligible ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
+                    }`}>
+                      {st.eligible ? '✅' : '❌'}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Weak Areas */}
+      <div className="card p-5">
+        <h3 className="text-sm font-bold text-white mb-3">⚠️ Area Kompetensi Terendah Kelas</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+          {competencyAreas
+            .sort((a, b) => classAvg[a.id] - classAvg[b.id])
+            .slice(0, 4)
+            .map(area => (
+              <div key={area.id} className="flex items-center gap-3 p-3 rounded-xl bg-nerva-blue/5 border border-nerva-blue/20">
+                <span className="text-xl">{area.icon}</span>
+                <div className="flex-1">
+                  <p className="text-xs text-white font-medium">{area.nama}</p>
+                  <div className="w-full bg-nerva-blue/20 rounded-full h-1.5 mt-1">
+                    <div className={`h-1.5 rounded-full ${classAvg[area.id] >= 70 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                      style={{ width: `${classAvg[area.id]}%` }} />
+                  </div>
+                </div>
+                <span className={`text-sm font-bold ${classAvg[area.id] >= 70 ? 'text-yellow-400' : 'text-red-400'}`}>
+                  {classAvg[area.id]}
+                </span>
+              </div>
+            ))}
+        </div>
+      </div>
+    </motion.div>
+  );
+};
+
+export default NTrackDosenGrade;

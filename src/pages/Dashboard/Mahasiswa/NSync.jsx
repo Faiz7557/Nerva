@@ -1,157 +1,184 @@
 import { useState } from 'react';
-import { motion } from 'framer-motion';
-import { HiLockClosed } from 'react-icons/hi';
+import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { HiUserGroup, HiX } from 'react-icons/hi';
+import scenarios from '../../../data/mockSyncScenarios';
 
 const NSync = () => {
-  const [showModal, setShowModal] = useState(false);
+  const navigate = useNavigate();
+  const [selectedScenario, setSelectedScenario] = useState(null);
+
+  const completedScenarios = (() => {
+    try { return JSON.parse(localStorage.getItem('nerva-sync-completed') || '{}'); } catch { return {}; }
+  })();
+
+  const handleSelectRole = (scenarioId, roleId) => {
+    navigate(`/dashboard/nsync/simulasi/${scenarioId}?role=${roleId}`);
+  };
 
   return (
-    <div className="space-y-8">
+    <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
+      {/* Header */}
       <div>
-        <h1 className="section-title">🔗 N-Sync — Hybrid Simulation System</h1>
-        <p className="section-subtitle">Integrasikan manekin fisik dengan aplikasi digital untuk pengalaman simulasi realistis</p>
+        <h1 className="section-title flex items-center gap-2">
+          <HiUserGroup className="text-nerva-teal" /> N-Sync
+        </h1>
+        <p className="section-subtitle">Simulasi Kolaboratif Virtual — Latih kemampuan teamwork dan komunikasi klinis dalam tim kesehatan.</p>
       </div>
 
-      {/* Banner */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-        className="bg-gradient-to-r from-nerva-royal to-nerva-teal rounded-nerva p-8 text-white text-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-white/5" />
-        <div className="relative z-10">
-          <span className="text-5xl mb-4 block">🚧</span>
-          <h2 className="text-2xl font-bold mb-2">Dalam Pengembangan</h2>
-          <p className="text-white/80 max-w-lg mx-auto">
-            N-Sync adalah fitur hybrid simulation yang menghubungkan sensor IoT pada manekin fisik 
-            dengan aplikasi NERVA untuk pengalaman belajar yang paling realistis
-          </p>
-        </div>
-      </motion.div>
-
-      {/* Concept Explanation */}
-      <div className="card">
-        <h2 className="text-xl font-bold text-nerva-navy mb-4">Konsep N-Sync</h2>
-        <p className="text-nerva-darkgray mb-6">
-          N-Sync menghubungkan dunia fisik dan digital dalam pembelajaran keperawatan. 
-          Dengan sensor IoT yang dipasang pada manekin simulasi, setiap tindakan yang dilakukan 
-          mahasiswa akan terdeteksi dan dianalisis secara real-time oleh sistem NERVA.
-        </p>
-
-        {/* Architecture Diagram */}
-        <div className="bg-nerva-gray rounded-nerva p-8">
-          <h3 className="text-center font-semibold text-nerva-navy mb-6">Arsitektur Sistem</h3>
-          <div className="flex flex-col md:flex-row items-center justify-center gap-4">
-            {/* Manekin */}
-            <div className="bg-white rounded-nerva p-6 border-2 border-nerva-royal text-center shadow-nerva min-w-[160px]">
-              <span className="text-4xl block mb-2">🧍</span>
-              <p className="font-bold text-nerva-navy">Manekin</p>
-              <p className="text-xs text-nerva-darkgray">Simulator Fisik</p>
-            </div>
-
-            <div className="text-2xl text-nerva-royal font-bold md:rotate-0 rotate-90">←→</div>
-
-            {/* Sensor */}
-            <div className="bg-white rounded-nerva p-6 border-2 border-nerva-teal text-center shadow-nerva min-w-[160px]">
-              <span className="text-4xl block mb-2">📡</span>
-              <p className="font-bold text-nerva-navy">Sensor IoT</p>
-              <p className="text-xs text-nerva-darkgray">ESP32 + Sensors</p>
-            </div>
-
-            <div className="text-2xl text-nerva-teal font-bold md:rotate-0 rotate-90">←→</div>
-
-            {/* Aplikasi */}
-            <div className="bg-white rounded-nerva p-6 border-2 border-nerva-royal text-center shadow-nerva min-w-[160px]">
-              <span className="text-4xl block mb-2">📱</span>
-              <p className="font-bold text-nerva-navy">Aplikasi NERVA</p>
-              <p className="text-xs text-nerva-darkgray">Real-time Analysis</p>
-            </div>
-          </div>
-
-          <div className="flex justify-center mt-4">
-            <div className="text-2xl text-nerva-royal font-bold rotate-90 md:rotate-0">↕</div>
-          </div>
-
-          <div className="flex justify-center mt-2">
-            <div className="bg-white rounded-nerva p-6 border-2 border-nerva-green text-center shadow-nerva min-w-[160px]">
-              <span className="text-4xl block mb-2">📊</span>
-              <p className="font-bold text-nerva-navy">N-Track Dashboard</p>
-              <p className="text-xs text-nerva-darkgray">Performance Analytics</p>
+      {/* Explanation Banner */}
+      <div className="card p-5 bg-gradient-to-br from-nerva-blue/20 to-nerva-teal/10 border border-nerva-teal/20">
+        <div className="flex items-start gap-4">
+          <span className="text-3xl">🤝</span>
+          <div>
+            <h3 className="text-sm font-bold text-white">Bagaimana N-Sync Bekerja?</h3>
+            <p className="text-xs text-nerva-darkgray mt-1">
+              Pilih skenario klinis dan peran Anda dalam tim. AI akan mensimulasikan anggota tim lainnya dengan respons realistis.
+              Setiap langkah menguji pengambilan keputusan, komunikasi SBAR, dan koordinasi tim.
+            </p>
+            <div className="flex gap-4 mt-3">
+              {['👥 Teamwork', '📋 SBAR', '⚡ Crisis Management', '🎯 Role Clarity'].map((item, i) => (
+                <span key={i} className="text-[10px] text-nerva-teal">{item}</span>
+              ))}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Planned Components */}
-      <div className="card">
-        <h2 className="text-xl font-bold text-nerva-navy mb-4">Komponen yang Direncanakan</h2>
-        <div className="grid md:grid-cols-2 gap-4">
-          {[
-            { icon: '🔌', title: 'Sensor Tekanan', desc: 'Mendeteksi kedalaman dan kecepatan kompresi CPR' },
-            { icon: '📐', title: 'Sensor Sudut', desc: 'Mengukur sudut tusukan jarum saat injeksi' },
-            { icon: '🌡️', title: 'Sensor Suhu', desc: 'Simulasi perubahan suhu tubuh pasien' },
-            { icon: '💓', title: 'Sensor Pulsa', desc: 'Simulasi denyut nadi dan ritme jantung' },
-            { icon: '📶', title: 'WiFi Module', desc: 'Koneksi real-time antara manekin dan aplikasi' },
-            { icon: '🔋', title: 'Battery Pack', desc: 'Daya portabel untuk mobilitas manekin' },
-          ].map((item, i) => (
-            <div key={i} className="flex items-start gap-3 p-4 bg-nerva-gray rounded-nerva-sm">
-              <span className="text-2xl flex-shrink-0">{item.icon}</span>
-              <div>
-                <p className="font-semibold text-nerva-navy">{item.title}</p>
-                <p className="text-sm text-nerva-darkgray">{item.desc}</p>
+      {/* Scenario Cards */}
+      <div className="grid gap-4">
+        {scenarios.map((scenario, idx) => {
+          const completed = completedScenarios[scenario.id];
+          return (
+            <motion.div
+              key={scenario.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.1 }}
+              className={`rounded-xl border-2 overflow-hidden transition-all hover:shadow-lg ${
+                completed ? 'border-green-500/30 hover:shadow-green-500/10' : 'border-nerva-blue/20 hover:border-nerva-teal/40 hover:shadow-nerva-teal/10'
+              }`}
+            >
+              <div className="p-5 bg-nerva-navy/80">
+                <div className="flex items-start justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="text-sm font-bold text-white">{scenario.title}</h3>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/5 ${scenario.difficultyColor}`}>
+                        {scenario.difficulty}
+                      </span>
+                      {completed && <span className="text-[10px] text-green-400 font-bold">✅ Skor: {completed}</span>}
+                    </div>
+                    <p className="text-xs text-nerva-darkgray">{scenario.description}</p>
+                    <p className="text-[10px] text-nerva-darkgray mt-1">📍 {scenario.setting}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-4 mt-3 flex-wrap">
+                  <span className="text-[10px] text-nerva-darkgray">👥 {scenario.roles.length} peran</span>
+                  <span className="text-[10px] text-nerva-darkgray">📋 {scenario.steps.length} langkah</span>
+                  <span className="text-[10px] text-nerva-darkgray">⏱️ ~{scenario.estimatedTime} menit</span>
+                </div>
+
+                {/* Roles preview */}
+                <div className="flex gap-2 mt-3">
+                  {scenario.roles.map(role => (
+                    <span key={role.id} className="text-lg" title={role.nama}>{role.icon}</span>
+                  ))}
+                </div>
+
+                <button
+                  onClick={() => setSelectedScenario(scenario)}
+                  className="w-full btn-primary py-2.5 mt-4 text-sm"
+                >
+                  {completed ? '🔄 Ulangi Skenario' : '▶️ Mulai Skenario'}
+                </button>
               </div>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Role Selection Modal */}
+      <AnimatePresence>
+        {selectedScenario && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4"
+            onClick={() => setSelectedScenario(null)}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.9 }}
+              onClick={e => e.stopPropagation()}
+              className="bg-nerva-navy border border-nerva-blue/30 rounded-2xl w-full max-w-md max-h-[90vh] overflow-y-auto"
+            >
+              <div className="flex items-center justify-between px-5 py-4 border-b border-nerva-blue/20">
+                <div>
+                  <h3 className="text-sm font-bold text-white">Pilih Peran Anda</h3>
+                  <p className="text-[10px] text-nerva-darkgray">{selectedScenario.title}</p>
+                </div>
+                <button onClick={() => setSelectedScenario(null)} className="text-nerva-darkgray hover:text-white p-1">
+                  <HiX className="text-lg" />
+                </button>
+              </div>
+
+              <div className="p-5 space-y-3">
+                {/* Patient preview */}
+                <div className="bg-nerva-blue/10 rounded-xl p-3 border border-nerva-blue/20">
+                  <p className="text-xs text-white font-medium">🏥 Pasien: {selectedScenario.patient.nama}, {selectedScenario.patient.usia} tahun</p>
+                  <p className="text-[10px] text-nerva-darkgray mt-0.5">{selectedScenario.patient.kondisi}</p>
+                </div>
+
+                {/* Role cards */}
+                {selectedScenario.roles.map(role => (
+                  <motion.button
+                    key={role.id}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => handleSelectRole(selectedScenario.id, role.id)}
+                    className="w-full text-left rounded-xl border-2 border-nerva-blue/20 hover:border-nerva-teal/40 p-4 transition-all group"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${role.color} flex items-center justify-center text-lg`}>
+                        {role.icon}
+                      </div>
+                      <div>
+                        <h4 className="text-sm font-bold text-white group-hover:text-nerva-teal transition-colors">
+                          {role.nama}
+                        </h4>
+                        <p className="text-[10px] text-nerva-darkgray line-clamp-2">{role.deskripsi}</p>
+                      </div>
+                    </div>
+                  </motion.button>
+                ))}
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Learning Objectives */}
+      <div className="card p-5">
+        <h3 className="text-sm font-bold text-white mb-3">🎯 Capaian Pembelajaran</h3>
+        <div className="grid grid-cols-2 gap-2">
+          {[
+            { icon: '🤝', text: 'Kolaborasi interprofesional dalam tim kesehatan' },
+            { icon: '📋', text: 'Komunikasi SBAR terstruktur dalam situasi darurat' },
+            { icon: '🎭', text: 'Pemahaman peran dan tanggung jawab dalam tim' },
+            { icon: '⚡', text: 'Manajemen krisis dan pengambilan keputusan cepat' },
+          ].map((item, i) => (
+            <div key={i} className="flex items-start gap-2 p-2 rounded-lg bg-nerva-blue/5">
+              <span className="text-sm">{item.icon}</span>
+              <p className="text-xs text-gray-300">{item.text}</p>
             </div>
           ))}
         </div>
       </div>
-
-      {/* Blueprint Button */}
-      <button onClick={() => setShowModal(true)} className="btn-primary flex items-center gap-2">
-        📄 Lihat Blueprint Teknis
-      </button>
-
-      {/* Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4" onClick={() => setShowModal(false)}>
-          <motion.div initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }}
-            className="bg-white rounded-nerva p-8 max-w-2xl w-full max-h-[80vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
-            <h2 className="text-2xl font-bold text-nerva-navy mb-4">Blueprint Teknis N-Sync</h2>
-            
-            <div className="space-y-4 text-sm">
-              <div>
-                <h3 className="font-bold text-nerva-royal mb-2">Hardware</h3>
-                <ul className="list-disc pl-5 text-nerva-darkgray space-y-1">
-                  <li>Microcontroller: ESP32-WROOM-32</li>
-                  <li>Pressure Sensor: FSR402 (Force Sensitive Resistor)</li>
-                  <li>Accelerometer: MPU6050 (6-axis)</li>
-                  <li>Temperature Sensor: DS18B20</li>
-                  <li>Pulse Sensor: MAX30102</li>
-                  <li>Communication: WiFi 802.11 b/g/n</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-nerva-royal mb-2">Software</h3>
-                <ul className="list-disc pl-5 text-nerva-darkgray space-y-1">
-                  <li>Firmware: Arduino/PlatformIO (C++)</li>
-                  <li>Protocol: MQTT over WebSocket</li>
-                  <li>Backend: Node.js + Socket.IO</li>
-                  <li>Frontend: React (NERVA App)</li>
-                  <li>Data Format: JSON streaming</li>
-                </ul>
-              </div>
-              <div>
-                <h3 className="font-bold text-nerva-royal mb-2">Spesifikasi Performa</h3>
-                <ul className="list-disc pl-5 text-nerva-darkgray space-y-1">
-                  <li>Latency: {"<"} 100ms sensor-to-screen</li>
-                  <li>Sampling Rate: 50Hz (pressure), 100Hz (accelerometer)</li>
-                  <li>Battery Life: 8 jam continuous use</li>
-                  <li>Range: 30 meter WiFi</li>
-                </ul>
-              </div>
-            </div>
-
-            <button onClick={() => setShowModal(false)} className="btn-primary mt-6 w-full">Tutup</button>
-          </motion.div>
-        </div>
-      )}
-    </div>
+    </motion.div>
   );
 };
 

@@ -1,113 +1,13 @@
 import { create } from 'zustand';
+import levels from '../data/mockNRushLevels';
 
-const pasienTemplate = [
-  {
-    id: "p1", nama: "Ny. Ratna", usia: 52, kondisi: "Sesak napas berat",
-    vital: { SpO2: 85, TD: "80/50", nadi: 120, RR: 32 },
-    prioritas: "merah", healthTimer: 60, maxTimer: 60,
-    tertangani: false, memburuk: false,
-    // Correct treatment sequence for severe dyspnea
-    tindakanBenar: ['O2', 'posisi', 'monitor'],
-    tindakanDilakukan: [],
-    skor: 0,
-  },
-  {
-    id: "p2", nama: "Tn. Ahmad", usia: 35, kondisi: "Luka trauma kepala",
-    vital: { SpO2: 94, TD: "110/70", nadi: 90, RR: 18 },
-    prioritas: "kuning", healthTimer: 120, maxTimer: 120,
-    tertangani: false, memburuk: false,
-    tindakanBenar: ['monitor', 'IV', 'dokter'],
-    tindakanDilakukan: [],
-    skor: 0,
-  },
-  {
-    id: "p3", nama: "An. Dina", usia: 8, kondisi: "Kejang demam",
-    vital: { SpO2: 96, TD: "100/60", nadi: 130, RR: 24 },
-    prioritas: "kuning", healthTimer: 90, maxTimer: 90,
-    tertangani: false, memburuk: false,
-    tindakanBenar: ['posisi', 'obat', 'monitor'],
-    tindakanDilakukan: [],
-    skor: 0,
-  },
-  {
-    id: "p4", nama: "Ny. Wati", usia: 45, kondisi: "Nyeri dada akut",
-    vital: { SpO2: 97, TD: "130/90", nadi: 85, RR: 16 },
-    prioritas: "kuning", healthTimer: 180, maxTimer: 180,
-    tertangani: false, memburuk: false,
-    tindakanBenar: ['O2', 'monitor', 'obat', 'dokter'],
-    tindakanDilakukan: [],
-    skor: 0,
-  },
-  {
-    id: "p5", nama: "Tn. Joko", usia: 60, kondisi: "Penurunan kesadaran + syok",
-    vital: { SpO2: 88, TD: "70/40", nadi: 140, RR: 35 },
-    prioritas: "merah", healthTimer: 45, maxTimer: 45,
-    tertangani: false, memburuk: false,
-    tindakanBenar: ['O2', 'posisi', 'IV', 'dokter'],
-    tindakanDilakukan: [],
-    skor: 0,
-  },
-  {
-    id: "p6", nama: "An. Rina", usia: 5, kondisi: "Luka bakar ringan",
-    vital: { SpO2: 98, TD: "90/60", nadi: 100, RR: 20 },
-    prioritas: "hijau", healthTimer: 200, maxTimer: 200,
-    tertangani: false, memburuk: false,
-    tindakanBenar: ['IV', 'obat'],
-    tindakanDilakukan: [],
-    skor: 0,
-  }
-];
-
-// Feedback for correct/wrong actions per patient condition
-const feedbackMap = {
-  p1: {
-    O2: { benar: true, feedback: '✅ Benar! SpO2 85% membutuhkan suplementasi O2 segera.' },
-    posisi: { benar: true, feedback: '✅ Benar! Posisi fowler/semi-fowler membantu ekspansi paru.' },
-    monitor: { benar: true, feedback: '✅ Benar! Monitoring continuous diperlukan untuk pasien kritis.' },
-    IV: { benar: false, feedback: '⚠️ IV line bukan prioritas utama untuk sesak napas. O2 dulu!' },
-    obat: { benar: false, feedback: '⚠️ Obat tanpa assessment lengkap berisiko. Stabilkan airway dulu.' },
-    dokter: { benar: false, feedback: '⚠️ Hubungi dokter setelah tindakan awal keperawatan.' },
-  },
-  p2: {
-    monitor: { benar: true, feedback: '✅ Benar! GCS monitoring kritis untuk trauma kepala.' },
-    IV: { benar: true, feedback: '✅ Benar! Akses IV diperlukan untuk antisipasi perburukan.' },
-    dokter: { benar: true, feedback: '✅ Benar! Trauma kepala memerlukan konsultasi dokter segera.' },
-    O2: { benar: false, feedback: '⚠️ SpO2 94% masih adekuat. Prioritaskan monitoring neurologis.' },
-    posisi: { benar: false, feedback: '⚠️ Posisi syok tidak tepat untuk trauma kepala — risiko peningkatan TIK.' },
-    obat: { benar: false, feedback: '⚠️ Jangan berikan obat tanpa instruksi dokter pada kasus trauma.' },
-  },
-  p3: {
-    posisi: { benar: true, feedback: '✅ Benar! Posisi miring (recovery) mencegah aspirasi saat kejang.' },
-    obat: { benar: true, feedback: '✅ Benar! Antipiretik dan antikonvulsan sesuai indikasi.' },
-    monitor: { benar: true, feedback: '✅ Benar! Monitor suhu dan aktivitas kejang.' },
-    O2: { benar: false, feedback: '⚠️ SpO2 96% masih baik. Prioritaskan posisi aman.' },
-    IV: { benar: false, feedback: '⚠️ IV sulit dipasang saat kejang. Stabilkan dulu.' },
-    dokter: { benar: false, feedback: '⚠️ Tindakan awal keperawatan harus dilakukan dulu.' },
-  },
-  p4: {
-    O2: { benar: true, feedback: '✅ Benar! O2 nasal kanula untuk nyeri dada akut.' },
-    monitor: { benar: true, feedback: '✅ Benar! EKG monitoring wajib untuk nyeri dada.' },
-    obat: { benar: true, feedback: '✅ Benar! MONA protocol — aspirin + nitrat.' },
-    dokter: { benar: true, feedback: '✅ Benar! Konsultasi dokter untuk evaluasi STEMI.' },
-    posisi: { benar: false, feedback: '⚠️ Posisi syok tidak tepat — semi-fowler lebih baik untuk nyeri dada.' },
-    IV: { benar: false, feedback: '⚠️ IV bukan prioritas pertama untuk nyeri dada stabil.' },
-  },
-  p5: {
-    O2: { benar: true, feedback: '✅ Benar! SpO2 88% kritis, O2 harus diberikan segera.' },
-    posisi: { benar: true, feedback: '✅ Benar! Posisi trendelenburg untuk syok hipovolemik.' },
-    IV: { benar: true, feedback: '✅ Benar! Resusitasi cairan IV line 2 jalur.' },
-    dokter: { benar: true, feedback: '✅ Benar! Kasus kritis membutuhkan dokter segera.' },
-    obat: { benar: false, feedback: '⚠️ Obat tanpa instruksi dokter berbahaya pada syok.' },
-    monitor: { benar: false, feedback: '⚠️ Monitor penting tapi resusitasi airway & cairan lebih prioritas.' },
-  },
-  p6: {
-    IV: { benar: true, feedback: '✅ Benar! Resusitasi cairan penting untuk luka bakar.' },
-    obat: { benar: true, feedback: '✅ Benar! Analgesik untuk manajemen nyeri.' },
-    O2: { benar: false, feedback: '⚠️ SpO2 98% baik, O2 tidak diperlukan.' },
-    posisi: { benar: false, feedback: '⚠️ Posisi syok tidak diindikasikan untuk luka bakar ringan.' },
-    monitor: { benar: false, feedback: '⚠️ Monitoring tidak prioritas untuk luka bakar ringan.' },
-    dokter: { benar: false, feedback: '⚠️ Tindakan keperawatan mandiri cukup untuk kasus ringan.' },
-  },
+// Build feedback map from level data
+const buildFeedbackMap = (patients) => {
+  const map = {};
+  patients.forEach(p => {
+    map[p.id] = p.feedbackMap;
+  });
+  return map;
 };
 
 export const useGameStore = create((set, get) => ({
@@ -120,25 +20,36 @@ export const useGameStore = create((set, get) => ({
   riwayatKeputusan: [],
   skorAkhir: null,
   level: 1,
-  lastFeedback: null, // NEW: shows action feedback
+  lastFeedback: null,
+  feedbackMap: {},
+  timelineEvents: [],
+  sbarScore: 0,
+  bestScores: {},  // { levelId: bestScore }
 
-  initGame: (level) => {
-    const jumlahPasien = level === 1 ? 2 : level === 2 ? 4 : 6;
+  initGame: (levelId) => {
+    const levelData = levels.find(l => l.id === levelId) || levels[0];
+    const feedbackMap = buildFeedbackMap(levelData.patients);
+
     set({
       gameActive: true,
       gameOver: false,
-      pasien: pasienTemplate.slice(0, jumlahPasien).map(p => ({
+      pasien: levelData.patients.map(p => ({
         ...p,
         tindakanDilakukan: [],
         skor: 0,
+        tertangani: false,
+        memburuk: false,
       })),
       pasienDipilih: null,
-      timerGlobal: level === 1 ? 600 : level === 2 ? 480 : 360,
-      alatTersisa: { O2: 3, IV: 3, obat: 5, AED: 1 },
+      timerGlobal: levelData.timer,
+      alatTersisa: { ...levelData.resources },
       riwayatKeputusan: [],
       skorAkhir: null,
       lastFeedback: null,
-      level
+      feedbackMap,
+      level: levelId,
+      timelineEvents: [],
+      sbarScore: 0,
     });
   },
 
@@ -156,8 +67,15 @@ export const useGameStore = create((set, get) => ({
       return { lastFeedback: { tipe: 'info', pesan: 'Tindakan ini sudah dilakukan pada pasien ini.' } };
     }
 
+    // Check resources
+    const alatBaru = { ...state.alatTersisa };
+    if (tindakanId === 'O2' && alatBaru.O2 <= 0) return { lastFeedback: { tipe: 'info', pesan: 'Stok O₂ habis!' } };
+    if (tindakanId === 'IV' && alatBaru.IV <= 0) return { lastFeedback: { tipe: 'info', pesan: 'Stok IV set habis!' } };
+    if (tindakanId === 'obat' && alatBaru.obat <= 0) return { lastFeedback: { tipe: 'info', pesan: 'Stok obat habis!' } };
+    if ((tindakanId === 'defib' || tindakanId === 'AED') && alatBaru.AED <= 0) return { lastFeedback: { tipe: 'info', pesan: 'AED/Defibrilator tidak tersedia!' } };
+
     // Get feedback for this action on this patient
-    const fb = feedbackMap[pasienId]?.[tindakanId];
+    const fb = state.feedbackMap[pasienId]?.[tindakanId];
     const isCorrect = fb?.benar || false;
 
     const pasienBaru = state.pasien.map(p => {
@@ -168,8 +86,8 @@ export const useGameStore = create((set, get) => ({
       const wrongActions = tindakanBaru.filter(t => !p.tindakanBenar.includes(t));
       const completeness = correctActions.length / p.tindakanBenar.length;
 
-      // Patient is "treated" when all correct actions are done OR 3+ actions performed
-      const isDone = completeness >= 1 || tindakanBaru.length >= 3;
+      // Patient is "treated" when all correct actions are done OR enough actions performed
+      const isDone = completeness >= 1 || tindakanBaru.length >= Math.max(3, p.tindakanBenar.length);
 
       // Score: correct actions add points, wrong actions subtract
       const skorPasien = Math.max(0, Math.round(
@@ -189,10 +107,10 @@ export const useGameStore = create((set, get) => ({
     });
 
     // Reduce resources
-    const alatBaru = { ...state.alatTersisa };
-    if (tindakanId === 'O2' && alatBaru.O2 > 0) alatBaru.O2--;
-    if (tindakanId === 'IV' && alatBaru.IV > 0) alatBaru.IV--;
-    if (tindakanId === 'obat' && alatBaru.obat > 0) alatBaru.obat--;
+    if (tindakanId === 'O2') alatBaru.O2--;
+    if (tindakanId === 'IV') alatBaru.IV--;
+    if (tindakanId === 'obat') alatBaru.obat--;
+    if (tindakanId === 'defib' || tindakanId === 'AED') alatBaru.AED--;
 
     const keputusan = {
       pasienId,
@@ -203,6 +121,15 @@ export const useGameStore = create((set, get) => ({
       waktu: state.timerGlobal,
     };
 
+    const timelineEvent = {
+      id: `evt-${Date.now()}`,
+      timestamp: formatTimeShort(state.timerGlobal),
+      action: tindakanId,
+      patient: pasienTarget.nama,
+      isCorrect,
+      feedback: fb?.feedback || '',
+    };
+
     return {
       pasien: pasienBaru,
       riwayatKeputusan: [...state.riwayatKeputusan, keputusan],
@@ -211,8 +138,21 @@ export const useGameStore = create((set, get) => ({
         tipe: isCorrect ? 'benar' : 'salah',
         pesan: fb?.feedback || (isCorrect ? 'Tindakan sesuai!' : 'Tindakan kurang tepat.'),
       },
+      timelineEvents: [...state.timelineEvents, timelineEvent],
     };
   }),
+
+  addSbarScore: (score) => set((state) => ({
+    sbarScore: state.sbarScore + score,
+    timelineEvents: [...state.timelineEvents, {
+      id: `evt-sbar-${Date.now()}`,
+      timestamp: formatTimeShort(state.timerGlobal),
+      action: 'sbar',
+      patient: state.pasien.find(p => p.id === state.pasienDipilih)?.nama || '',
+      isCorrect: score >= 50,
+      feedback: `Komunikasi SBAR: ${score}/100`,
+    }],
+  })),
 
   tickTimer: () => set((state) => {
     if (!state.gameActive || state.gameOver) return state;
@@ -239,17 +179,39 @@ export const useGameStore = create((set, get) => ({
     const totalPasien = state.pasien.length;
     const tertangani = state.pasien.filter(p => p.tertangani).length;
 
-    // Weighted score: patient treatment quality + speed + triage priority
+    // Weighted score
     const skorPasienAvg = state.pasien.reduce((sum, p) => sum + p.skor, 0) / totalPasien;
     const tertanganiBonus = (tertangani / totalPasien) * 30;
-    const skor = Math.min(100, Math.round(skorPasienAvg * 0.7 + tertanganiBonus));
+    const sbarBonus = Math.min(10, state.sbarScore / 10);
+    const skor = Math.min(100, Math.round(skorPasienAvg * 0.6 + tertanganiBonus + sbarBonus));
 
-    return { gameOver: true, gameActive: false, skorAkhir: skor };
+    // Save best score
+    const bestScores = { ...state.bestScores };
+    if (!bestScores[state.level] || skor > bestScores[state.level]) {
+      bestScores[state.level] = skor;
+    }
+
+    return { gameOver: true, gameActive: false, skorAkhir: skor, bestScores };
   }),
 
   resetGame: () => set({
     gameActive: false, gameOver: false, pasien: [],
     pasienDipilih: null, timerGlobal: 480,
-    riwayatKeputusan: [], skorAkhir: null, lastFeedback: null
-  })
+    riwayatKeputusan: [], skorAkhir: null, lastFeedback: null,
+    feedbackMap: {}, timelineEvents: [], sbarScore: 0,
+  }),
+
+  isLevelUnlocked: (levelId) => {
+    const state = get();
+    if (levelId === 1) return true;
+    const prevLevel = levels.find(l => l.id === levelId - 1);
+    if (!prevLevel) return false;
+    return (state.bestScores[levelId - 1] || 0) >= prevLevel.targetScore;
+  },
 }));
+
+function formatTimeShort(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${s.toString().padStart(2, '0')}`;
+}
