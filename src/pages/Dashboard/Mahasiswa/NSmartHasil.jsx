@@ -1,12 +1,12 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useProgressStore } from '../../../store/progressStore';
-import { exportNCaseResultPDF } from '../../../utils/exportPDF';
+import { exportNSmartResultPDF } from '../../../utils/exportPDF';
 import { motion } from 'framer-motion';
 import { getSkorLabel } from '../../../utils/helpers';
 import { HiDownload } from 'react-icons/hi';
 import toast from 'react-hot-toast';
 
-const NCaseHasil = () => {
+const NSmartHasil = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { lastCaseResult } = useProgressStore();
@@ -22,7 +22,7 @@ const NCaseHasil = () => {
         <p className="text-5xl mb-4">📊</p>
         <p className="text-nerva-darkgray text-lg">Data hasil tidak ditemukan</p>
         <p className="text-nerva-darkgray text-sm mt-1">Silakan selesaikan kasus terlebih dahulu</p>
-        <button onClick={() => navigate('/dashboard/ncase')} className="btn-primary mt-4">Kembali ke N-Case</button>
+        <button onClick={() => navigate('/dashboard/nsmart')} className="btn-primary mt-4">Kembali ke N-Smart</button>
       </div>
     );
   }
@@ -72,21 +72,21 @@ const NCaseHasil = () => {
 
       {/* Actions */}
       <div className="flex flex-col sm:flex-row gap-4">
-        <button onClick={() => navigate('/dashboard/ncase')} className="btn-primary flex-1">
+        <button onClick={() => navigate('/dashboard/nsmart')} className="btn-primary flex-1">
           Kembali ke Daftar Kasus
         </button>
         <button onClick={() => {
-          exportNCaseResultPDF(kasus.judul, kasus.pasien, answers, skor);
+          exportNSmartResultPDF(kasus.judul, kasus.pasien, answers, skor);
           toast.success('PDF hasil kasus berhasil di-export!');
         }} className="btn-secondary flex-1 flex items-center justify-center gap-2">
           <HiDownload /> Export PDF
         </button>
-        <button onClick={() => navigate('/dashboard/nsense')} className="btn-teal flex-1">
-          🧠 Lihat Feedback di N-Sense
+        <button onClick={() => navigate('/dashboard/nsmart/feedback')} className="btn-teal flex-1">
+          🧠 Lihat Feedback AI
         </button>
       </div>
     </div>
   );
 };
 
-export default NCaseHasil;
+export default NSmartHasil;

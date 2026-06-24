@@ -5,12 +5,13 @@ import { HiArrowLeft, HiArrowRight, HiCheck, HiLightBulb } from 'react-icons/hi'
 import toast from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { useGamificationStore } from '../../../store/gamificationStore';
-import modules from '../../../data/mockDigitalLiteracy';
+import { useNdcStore } from '../../../store/ndcStore';
 
 const NDCDetail = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { addXP, checkBadges } = useGamificationStore();
+  const { modules } = useNdcStore();
   const mod = modules.find(m => m.id === id);
 
   const [phase, setPhase] = useState('content'); // content | quiz | result

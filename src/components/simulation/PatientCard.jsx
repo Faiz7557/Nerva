@@ -10,7 +10,10 @@ const prioritasConfig = {
 const PatientCard = ({ patient, isSelected = false, onSelect, compact = false }) => {
   if (!patient) return null;
 
-  const config = prioritasConfig[patient.prioritas] || prioritasConfig.hijau;
+  const isPending = patient.triageStatus === 'pending';
+  const config = isPending
+    ? { bg: 'bg-gray-600', text: 'text-gray-400', border: 'border-gray-500/40', label: '❔ BELUM DITRIASE', bandBg: 'bg-gray-600/20' }
+    : (prioritasConfig[patient.prioritas] || prioritasConfig.hijau);
   const healthPercent = patient.maxTimer > 0 ? Math.round((patient.healthTimer / patient.maxTimer) * 100) : 0;
   const isCritical = healthPercent < 30;
   const isDone = patient.tertangani;

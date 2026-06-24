@@ -373,7 +373,7 @@ const LandingPage = () => {
             <span className="text-white text-xl font-bold">NERVA</span>
           </div>
           <p className="text-nerva-darkgray text-sm mb-2">
-            Nursing Emergency & Reasoning Virtual Academy
+            Nursing Education & Responsive Virtual Application
           </p>
           <p className="text-nerva-darkgray text-xs">
             © 2025 Tim NERVA — Universitas Airlangga. All rights reserved.

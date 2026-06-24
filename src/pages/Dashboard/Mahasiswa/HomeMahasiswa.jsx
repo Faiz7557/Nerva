@@ -11,14 +11,13 @@ import { motion } from 'framer-motion';
 import { HiAcademicCap, HiShieldCheck, HiLightBulb, HiArrowRight } from 'react-icons/hi';
 
 const fiturList = [
-  { key: 'nlabs', icon: '📚', nama: 'N-Labs', desc: 'Perpustakaan Klinis Cerdas', path: '/dashboard/nlabs' },
-  { key: 'npath', icon: '🗺️', nama: 'N-Path', desc: 'Panduan Tindakan Step-by-Step', path: '/dashboard/npath' },
-  { key: 'nsmart', icon: '⚡', nama: 'N-Smart', desc: 'Simulasi Keterampilan Virtual', path: '/dashboard/nsmart' },
-  { key: 'nsync', icon: '🔗', nama: 'N-Sync', desc: 'Hybrid Simulation System', path: '/dashboard/nsync' },
-  { key: 'ncase', icon: '🏥', nama: 'N-Case', desc: 'Simulasi Kasus Klinis', path: '/dashboard/ncase' },
-  { key: 'nrush', icon: '🔥', nama: 'N-Rush', desc: 'Emergency Game Simulation', path: '/dashboard/nrush' },
-  { key: 'nsense', icon: '🧠', nama: 'N-Sense', desc: 'Intelligent Feedback', path: '/dashboard/nsense' },
-  { key: 'ntrack', icon: '📊', nama: 'N-Track', desc: 'Performance Analytics', path: '/dashboard/ntrack' },
+  { key: 'ndc', icon: '💡', nama: 'N-DC', desc: 'NERVA Digital Center', path: '/dashboard/ndc' },
+  { key: 'nlabs', icon: '📚', nama: 'N-Labs', desc: 'Integrated Simulation-Based Learning', path: '/dashboard/nlabs' },
+  { key: 'nsync', icon: '🔗', nama: 'N-Sync', desc: 'Low-Cost Hybrid Simulation', path: '/dashboard/nsync' },
+  { key: 'nrush', icon: '🔥', nama: 'N-Rush', desc: 'Immersive Emergency Reality', path: '/dashboard/nrush' },
+  { key: 'nsmart', icon: '⚡', nama: 'N-Smart', desc: 'Adaptive Clinical Case Training', path: '/dashboard/nsmart' },
+  { key: 'ntrack', icon: '📊', nama: 'N-Track', desc: 'Competency Analytics', path: '/dashboard/ntrack' },
+  { key: 'ngrade', icon: '🎓', nama: 'N-Grade', desc: 'Competency Recognition', path: '/dashboard/ngrade' },
 ];
 
 const HomeMahasiswa = () => {

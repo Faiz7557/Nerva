@@ -2,18 +2,22 @@ import { useState, useRef, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../../store/authStore';
 import { useNotificationStore } from '../../store/notificationStore';
-import { HiBell, HiChevronRight, HiCheck, HiX } from 'react-icons/hi';
+import { HiBell, HiChevronRight, HiCheck, HiX, HiSparkles } from 'react-icons/hi';
+import { getAIConfig } from '../../services/aiService';
 
 const pageTitles = {
   '/dashboard/home': 'Dashboard',
-  '/dashboard/nlabs': 'N-Labs — Perpustakaan Klinis',
-  '/dashboard/npath': 'N-Path — Panduan Tindakan',
-  '/dashboard/nsmart': 'N-Smart — Simulasi Keterampilan',
-  '/dashboard/nsync': 'N-Sync — Hybrid Simulation',
-  '/dashboard/ncase': 'N-Case — Simulasi Kasus',
-  '/dashboard/nrush': 'N-Rush — Emergency Game',
-  '/dashboard/nsense': 'N-Sense — Intelligent Feedback',
-  '/dashboard/ntrack': 'N-Track — Performance Analytics',
+  '/dashboard/nlabs/library': 'N-LABS — Smart Clinical Library',
+  '/dashboard/nlabs/procedure': 'N-LABS — Interactive Clinical Procedure Guide',
+  '/dashboard/nlabs/simulation': 'N-LABS — Adaptive Virtual Skill Simulation',
+  '/dashboard/nlabs': 'N-LABS — Integrated Simulation Learning',
+  '/dashboard/nsync': 'N-SYNC — Low-Cost Hybrid Simulation',
+  '/dashboard/nsmart/feedback': 'N-SMART — AI Learning Support',
+  '/dashboard/nsmart': 'N-SMART — Adaptive Clinical Case Training',
+  '/dashboard/nrush': 'N-RUSH — Immersive Emergency Reality',
+  '/dashboard/ndc': 'NERVA Digital Center',
+  '/dashboard/ngrade': 'N-GRADE — Competency Recognition',
+  '/dashboard/ntrack': 'N-TRACK — Competency Analytics',
   '/dashboard/profil': 'Profil Saya',
   '/dosen/home': 'Dashboard Dosen',
   '/dosen/ntrack': 'N-Track — Monitoring Mahasiswa',
@@ -29,7 +33,19 @@ const Topbar = () => {
   const [showNotif, setShowNotif] = useState(false);
   const dropdownRef = useRef(null);
 
+  const [aiConfig, setAiConfig] = useState({ isOnline: false, modelName: '' });
+
   const count = unreadCount();
+
+  useEffect(() => {
+    const updateConfig = () => {
+      const current = getAIConfig();
+      setAiConfig(current);
+    };
+    updateConfig();
+    window.addEventListener('nerva_ai_config_updated', updateConfig);
+    return () => window.removeEventListener('nerva_ai_config_updated', updateConfig);
+  }, []);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -73,6 +89,22 @@ const Topbar = () => {
       </div>
 
       <div className="flex items-center gap-4">
+        {/* AI Status Indicator */}
+        <button 
+          onClick={() => window.dispatchEvent(new CustomEvent('nerva_open_ai_settings'))}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold border transition-all text-left
+            ${aiConfig.isOnline 
+              ? 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 hover:bg-emerald-500/20 hover:border-emerald-500/30' 
+              : 'bg-amber-500/10 text-amber-600 border-amber-500/20 hover:bg-amber-500/20 hover:border-amber-500/30'}`}
+          title="NERVA AI Configuration Manager"
+        >
+          <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${aiConfig.isOnline ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'}`} />
+          <span className="hidden sm:inline">
+            {aiConfig.isOnline ? `AI Online (${aiConfig.modelName})` : 'AI Local Mode'}
+          </span>
+          <span className="sm:hidden font-bold">🤖</span>
+        </button>
+
         {/* Notification Bell */}
         <div className="relative" ref={dropdownRef}>
           <button

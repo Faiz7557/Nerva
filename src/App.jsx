@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom';
 import { useAuthStore } from './store/authStore';
 import { Toaster } from 'react-hot-toast';
 
@@ -15,15 +15,14 @@ import RegisterPage from './pages/Auth/RegisterPage';
 import HomeMahasiswa from './pages/Dashboard/Mahasiswa/HomeMahasiswa';
 import NLabs from './pages/Dashboard/Mahasiswa/NLabs';
 import NLabsDetail from './pages/Dashboard/Mahasiswa/NLabsDetail';
-import NPath from './pages/Dashboard/Mahasiswa/NPath';
-import NPathDetail from './pages/Dashboard/Mahasiswa/NPathDetail';
-import NSmart from './pages/Dashboard/Mahasiswa/NSmart';
-import NSmartSimulasi from './pages/Dashboard/Mahasiswa/NSmartSimulasi';
+import NLabsProcedureDetail from './pages/Dashboard/Mahasiswa/NLabsProcedureDetail';
+import NLabsSimulationDetail from './pages/Dashboard/Mahasiswa/NLabsSimulationDetail';
 import NSync from './pages/Dashboard/Mahasiswa/NSync';
 import NSyncSimulasi from './pages/Dashboard/Mahasiswa/NSyncSimulasi';
-import NCase from './pages/Dashboard/Mahasiswa/NCase';
-import NCaseAktif from './pages/Dashboard/Mahasiswa/NCaseAktif';
-import NCaseHasil from './pages/Dashboard/Mahasiswa/NCaseHasil';
+import NSmart from './pages/Dashboard/Mahasiswa/NSmart';
+import NSmartAktif from './pages/Dashboard/Mahasiswa/NSmartAktif';
+import NSmartHasil from './pages/Dashboard/Mahasiswa/NSmartHasil';
+import NSmartFeedback from './pages/Dashboard/Mahasiswa/NSmartFeedback';
 import NRush from './pages/Dashboard/Mahasiswa/NRush';
 import NRushGame from './pages/Dashboard/Mahasiswa/NRushGame';
 import NGrade from './pages/Dashboard/Mahasiswa/NGrade';
@@ -31,7 +30,6 @@ import NGradeAssessment from './pages/Dashboard/Mahasiswa/NGradeAssessment';
 import NGradeHasil from './pages/Dashboard/Mahasiswa/NGradeHasil';
 import NDC from './pages/Dashboard/Mahasiswa/NDC';
 import NDCDetail from './pages/Dashboard/Mahasiswa/NDCDetail';
-import NSense from './pages/Dashboard/Mahasiswa/NSense';
 import NTrack from './pages/Dashboard/Mahasiswa/NTrack';
 
 // Dosen Pages
@@ -45,6 +43,7 @@ import ProfilPage from './pages/Dashboard/Shared/ProfilPage';
 
 // AI Components
 import AITutorChat from './components/ai/AITutorChat';
+import AISettingsWidget from './components/shared/AISettingsWidget';
 
 // Protected Route Component
 const ProtectedRoute = ({ children, requiredRole }) => {
@@ -61,6 +60,32 @@ const ProtectedRoute = ({ children, requiredRole }) => {
   return children;
 };
 
+// Dynamic redirect component for legacy SOP/Procedure routes
+const NPathDetailRedirect = () => {
+  const { id } = useParams();
+  return <Navigate to={`/dashboard/nlabs/procedure/${id}`} replace />;
+};
+
+// Dynamic router resolving both legacy N-Smart (simulation) and case study IDs
+const NSmartDynamicRoute = () => {
+  const { id } = useParams();
+  if (id?.startsWith('sim')) {
+    return <Navigate to={`/dashboard/nlabs/simulation/${id}`} replace />;
+  }
+  return <NSmartAktif />;
+};
+
+// Dynamic redirect component for legacy N-Case routes
+const NCaseRedirect = () => {
+  const { id } = useParams();
+  return <Navigate to={`/dashboard/nsmart/${id}`} replace />;
+};
+
+const NCaseHasilRedirect = () => {
+  const { id } = useParams();
+  return <Navigate to={`/dashboard/nsmart/${id}/hasil`} replace />;
+};
+
 function App() {
   const { isAuthenticated, user } = useAuthStore();
   const showAITutor = isAuthenticated && user?.role === 'mahasiswa';
@@ -74,6 +99,8 @@ function App() {
           color: '#fff',
         }
       }} />
+
+      <AISettingsWidget />
 
       {/* AI Tutor Chat — visible on all mahasiswa pages */}
       {showAITutor && <AITutorChat />}
@@ -96,17 +123,34 @@ function App() {
         }>
           <Route index element={<Navigate to="/dashboard/home" replace />} />
           <Route path="home" element={<HomeMahasiswa />} />
+          
+          {/* N-LABS Consolidated Routes */}
           <Route path="nlabs" element={<NLabs />} />
-          <Route path="nlabs/:id" element={<NLabsDetail />} />
-          <Route path="npath" element={<NPath />} />
-          <Route path="npath/:id" element={<NPathDetail />} />
-          <Route path="nsmart" element={<NSmart />} />
-          <Route path="nsmart/:id" element={<NSmartSimulasi />} />
+          <Route path="nlabs/library/:id" element={<NLabsDetail />} />
+          <Route path="nlabs/procedure/:id" element={<NLabsProcedureDetail />} />
+          <Route path="nlabs/simulation/:id" element={<NLabsSimulationDetail />} />
+          
+          {/* N-Path Legacy Redirects */}
+          <Route path="npath" element={<Navigate to="/dashboard/nlabs?tab=procedure" replace />} />
+          <Route path="npath/:id" element={<NPathDetailRedirect />} />
+          
+          {/* N-SYNC Routes */}
           <Route path="nsync" element={<NSync />} />
           <Route path="nsync/simulasi/:id" element={<NSyncSimulasi />} />
-          <Route path="ncase" element={<NCase />} />
-          <Route path="ncase/:id" element={<NCaseAktif />} />
-          <Route path="ncase/:id/hasil" element={<NCaseHasil />} />
+          
+          {/* N-SMART Consolidated Routes */}
+          <Route path="nsmart" element={<NSmart />} />
+          <Route path="nsmart/:id" element={<NSmartDynamicRoute />} />
+          <Route path="nsmart/:id/hasil" element={<NSmartHasil />} />
+          <Route path="nsmart/feedback" element={<NSmartFeedback />} />
+          
+          {/* N-Case & N-Sense Legacy Redirects */}
+          <Route path="ncase" element={<Navigate to="/dashboard/nsmart" replace />} />
+          <Route path="ncase/:id" element={<NCaseRedirect />} />
+          <Route path="ncase/:id/hasil" element={<NCaseHasilRedirect />} />
+          <Route path="nsense" element={<Navigate to="/dashboard/nsmart/feedback" replace />} />
+          
+          {/* N-RUSH, N-GRADE, N-DC, N-TRACK, PROFIL */}
           <Route path="nrush" element={<NRush />} />
           <Route path="nrush/game" element={<NRushGame />} />
           <Route path="ngrade" element={<NGrade />} />
@@ -114,7 +158,6 @@ function App() {
           <Route path="ngrade/hasil" element={<NGradeHasil />} />
           <Route path="ndc" element={<NDC />} />
           <Route path="ndc/:id" element={<NDCDetail />} />
-          <Route path="nsense" element={<NSense />} />
           <Route path="ntrack" element={<NTrack />} />
           <Route path="profil" element={<ProfilPage />} />
         </Route>

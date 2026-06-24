@@ -20,7 +20,7 @@ const addHeader = (doc, title) => {
   doc.text('NERVA', 14, 12);
   doc.setFontSize(8);
   doc.setFont('helvetica', 'normal');
-  doc.text('Nursing Emergency & Reasoning Virtual Academy', 14, 18);
+  doc.text('Nursing Education & Responsive Virtual Application', 14, 18);
 
   doc.setFontSize(10);
   doc.text(title, 196, 12, { align: 'right' });
@@ -190,10 +190,10 @@ export const exportKelasLaporanPDF = (dosenName, mahasiswaList) => {
   doc.save(`NERVA_Laporan_Kelas_${new Date().toISOString().split('T')[0]}.pdf`);
 };
 
-// Export N-Case result
-export const exportNCaseResultPDF = (kasusJudul, pasien, answers, skor) => {
+// Export N-SMART result
+export const exportNSmartResultPDF = (kasusJudul, pasien, answers, skor) => {
   const doc = new jsPDF();
-  let y = addHeader(doc, 'Hasil Simulasi Kasus');
+  let y = addHeader(doc, 'Hasil Simulasi N-SMART');
 
   doc.setTextColor(...NERVA_COLORS.navy);
   doc.setFontSize(14);
@@ -238,4 +238,89 @@ export const exportNCaseResultPDF = (kasusJudul, pasien, answers, skor) => {
 
   addFooter(doc);
   doc.save(`NERVA_Kasus_${kasusJudul.replace(/\s/g, '_')}.pdf`);
+};
+
+// Export class graduation status report
+export const exportRekapKelulusanPDF = (dosenNama, students) => {
+  const doc = new jsPDF({
+    orientation: 'landscape',
+    unit: 'mm',
+    format: 'a4'
+  });
+  
+  // Custom header for landscape
+  doc.setFillColor(15, 23, 42); // NERVA_COLORS.navy
+  doc.rect(0, 0, 297, 25, 'F');
+
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(16);
+  doc.setFont('helvetica', 'bold');
+  doc.text('NERVA', 14, 12);
+  doc.setFontSize(8);
+  doc.setFont('helvetica', 'normal');
+  doc.text('Nursing Education & Responsive Virtual Application', 14, 18);
+
+  doc.setFontSize(10);
+  doc.text('Rekap Kelulusan N-Grade Kelas', 283, 12, { align: 'right' });
+  doc.text(new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }), 283, 18, { align: 'right' });
+
+  let y = 35;
+  
+  doc.setTextColor(15, 23, 42); // NERVA_COLORS.navy
+  doc.setFontSize(14);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Rekapitulasi Ujian Kompetensi & Kelulusan N-Grade', 14, y);
+  y += 8;
+
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(100, 116, 139); // NERVA_COLORS.darkgray
+  doc.text(`Dosen Pengampu: ${dosenNama}`, 14, y);
+  y += 5;
+  doc.text(`Total Mahasiswa Evaluasi: ${students.length} orang`, 14, y);
+  y += 10;
+
+  const data = students.map((s, idx) => [
+    `${idx + 1}`,
+    s.nama,
+    s.nim,
+    `${s.avgScore}%`,
+    s.competency ? `${s.competency.clinicalReasoning}%` : '-',
+    s.competency ? `${s.competency.patientSafety}%` : '-',
+    s.competency ? `${s.competency.emergencyDecision}%` : '-',
+    s.eligible ? 'LULUS (Certified)' : 'REMEDIAL'
+  ]);
+
+  doc.autoTable({
+    startY: y,
+    head: [['#', 'Mahasiswa', 'NIM', 'Skor Rata', 'Clin Reasoning', 'Pat Safety', 'Emerg Decision', 'Status']],
+    body: data,
+    theme: 'grid',
+    headStyles: { fillColor: [37, 99, 235], textColor: [255, 255, 255] }, // NERVA_COLORS.royal
+    styles: { fontSize: 9 },
+    columnStyles: {
+      0: { cellWidth: 10, halign: 'center' },
+      1: { cellWidth: 60 },
+      2: { cellWidth: 25, halign: 'center' },
+      3: { cellWidth: 25, halign: 'center' },
+      4: { cellWidth: 35, halign: 'center' },
+      5: { cellWidth: 35, halign: 'center' },
+      6: { cellWidth: 35, halign: 'center' },
+      7: { cellWidth: 45, halign: 'center' },
+    },
+    margin: { left: 14 },
+  });
+
+  const pageCount = doc.getNumberOfPages();
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8);
+    doc.setTextColor(100, 116, 139); // NERVA_COLORS.darkgray
+    doc.text(
+      `NERVA Platform — Rekap Kelulusan Kelas — Halaman ${i} dari ${pageCount}`,
+      148.5, 200, { align: 'center' }
+    );
+  }
+
+  doc.save('NERVA_Rekap_Kelulusan_Kelas.pdf');
 };

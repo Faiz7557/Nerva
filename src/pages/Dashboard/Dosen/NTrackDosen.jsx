@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { dataMahasiswaDosen } from '../../../data/mockPerforma';
 import { exportKelasLaporanPDF } from '../../../utils/exportPDF';
 import { useAuthStore } from '../../../store/authStore';
+import { useProgressStore } from '../../../store/progressStore';
+import { useGradeStore } from '../../../store/gradeStore';
 import { motion } from 'framer-motion';
 import Badge from '../../../components/shared/Badge';
 import { HiSearch, HiDownload, HiTrendingUp, HiTrendingDown, HiMinus } from 'react-icons/hi';
@@ -14,11 +16,26 @@ const NTrackDosen = () => {
   const navigate = useNavigate();
   const { user } = useAuthStore();
 
+  const progressStore = useProgressStore.getState();
+  const gradeStore = useGradeStore.getState();
+  const competencyScores = gradeStore.competencyScores;
+
+  const dynamicStudents = dataMahasiswaDosen.map(m => {
+    if (m.id === 'm001') {
+      return {
+        ...m,
+        akurasi: competencyScores.proceduralSkills,
+        patientSafety: competencyScores.patientSafety,
+      };
+    }
+    return m;
+  });
+
   const filters = ['Semua', 'Aktif', 'Di bawah rata-rata'];
 
-  const rataAkurasi = Math.round(dataMahasiswaDosen.reduce((a, m) => a + m.akurasi, 0) / dataMahasiswaDosen.length);
+  const rataAkurasi = Math.round(dynamicStudents.reduce((a, m) => a + m.akurasi, 0) / dynamicStudents.length);
 
-  const filtered = dataMahasiswaDosen.filter(m => {
+  const filtered = dynamicStudents.filter(m => {
     const matchSearch = m.nama.toLowerCase().includes(search.toLowerCase()) || m.nim.includes(search);
     const matchFilter = filter === 'Semua' 
       || (filter === 'Aktif' && m.status === 'aktif')
@@ -39,7 +56,7 @@ const NTrackDosen = () => {
           <h1 className="section-title">📊 N-Track — Monitoring Mahasiswa</h1>
           <p className="section-subtitle">Pantau performa dan perkembangan seluruh mahasiswa</p>
         </div>
-        <button onClick={() => { exportKelasLaporanPDF(user?.nama || 'Dosen', dataMahasiswaDosen); toast.success('PDF berhasil di-export!'); }} className="btn-primary flex items-center gap-2">
+        <button onClick={() => { exportKelasLaporanPDF(user?.nama || 'Dosen', dynamicStudents); toast.success('PDF berhasil di-export!'); }} className="btn-primary flex items-center gap-2">
           <HiDownload /> Export PDF
         </button>
       </div>
@@ -134,11 +151,11 @@ const NTrackDosen = () => {
         </div>
         <div className="card text-center">
           <p className="text-nerva-darkgray text-sm mb-1">Mahasiswa Trend Naik</p>
-          <p className="text-3xl font-bold text-nerva-green">{dataMahasiswaDosen.filter(m => m.trend === 'naik').length}</p>
+          <p className="text-3xl font-bold text-nerva-green">{dynamicStudents.filter(m => m.trend === 'naik').length}</p>
         </div>
         <div className="card text-center">
           <p className="text-nerva-darkgray text-sm mb-1">Mahasiswa Trend Turun</p>
-          <p className="text-3xl font-bold text-nerva-red">{dataMahasiswaDosen.filter(m => m.trend === 'turun').length}</p>
+          <p className="text-3xl font-bold text-nerva-red">{dynamicStudents.filter(m => m.trend === 'turun').length}</p>
         </div>
       </div>
     </div>

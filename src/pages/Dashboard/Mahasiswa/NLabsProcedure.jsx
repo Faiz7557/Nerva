@@ -3,7 +3,7 @@ import { sopList } from '../../../data/mockSOP';
 import { motion } from 'framer-motion';
 import { HiStar, HiClock, HiArrowRight } from 'react-icons/hi';
 
-const NPath = () => {
+const NLabsProcedure = () => {
   const navigate = useNavigate();
 
   const getTingkatColor = (tingkat) => {
@@ -16,17 +16,12 @@ const NPath = () => {
   };
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="section-title">🗺️ N-Path — Panduan Tindakan Step-by-Step</h1>
-        <p className="section-subtitle">Pelajari prosedur klinis dengan panduan interaktif langkah demi langkah</p>
-      </div>
-
+    <div className="space-y-6">
       <div className="grid md:grid-cols-2 gap-6">
         {sopList.map((sop, i) => (
           <motion.div key={sop.id}
             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }}
-            className="card-hover group" onClick={() => navigate(`/dashboard/npath/${sop.id}`)}>
+            className="card-hover group" onClick={() => navigate(`/dashboard/nlabs/procedure/${sop.id}`)}>
             <div className="flex items-start gap-4">
               <div className="text-5xl flex-shrink-0">{sop.icon}</div>
               <div className="flex-1">
@@ -65,4 +60,4 @@ const NPath = () => {
   );
 };
 
-export default NPath;
+export default NLabsProcedure;

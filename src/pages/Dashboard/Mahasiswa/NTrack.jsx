@@ -1,5 +1,6 @@
-import { performaMahasiswa } from '../../../data/mockPerforma';
 import { useAuthStore } from '../../../store/authStore';
+import { useProgressStore } from '../../../store/progressStore';
+import { useGradeStore } from '../../../store/gradeStore';
 import { exportPerformaPDF } from '../../../utils/exportPDF';
 import { motion } from 'framer-motion';
 import { Radar, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer } from 'recharts';
@@ -10,15 +11,36 @@ import toast from 'react-hot-toast';
 
 const NTrack = () => {
   const { user } = useAuthStore();
-  const { radar, progressFitur, riwayatSesi } = performaMahasiswa;
+  const { sessionHistory = [], progressFitur = {} } = useProgressStore() || {};
+  const { competencyScores = {} } = useGradeStore() || {};
 
   const radarData = [
-    { subject: 'Akurasi', value: radar.akurasi, fullMark: 100 },
-    { subject: 'Kecepatan', value: radar.kecepatan, fullMark: 100 },
-    { subject: 'Patient Safety', value: radar.patientSafety, fullMark: 100 },
-    { subject: 'Clinical Reasoning', value: radar.clinicalReasoning, fullMark: 100 },
-    { subject: 'Komunikasi', value: radar.komunikasi, fullMark: 100 },
+    { subject: 'Akurasi', value: competencyScores.proceduralSkills || 0, fullMark: 100 },
+    { subject: 'Kecepatan', value: competencyScores.emergencyDecision || 0, fullMark: 100 },
+    { subject: 'Patient Safety', value: competencyScores.patientSafety || 0, fullMark: 100 },
+    { subject: 'Clinical Reasoning', value: competencyScores.clinicalReasoning || 0, fullMark: 100 },
+    { subject: 'Komunikasi', value: competencyScores.communication || 0, fullMark: 100 },
   ];
+
+  const progressData = [
+    { nama: "N-DC", progress: progressFitur.ndc || 0, selesai: (progressFitur.ndc || 0) >= 100 ? 4 : 2, total: 4 },
+    { nama: "N-Labs", progress: progressFitur.nlabs || 0, selesai: Math.round((progressFitur.nlabs || 0) / 6.25), total: 16 },
+    { nama: "N-Sync", progress: progressFitur.nsync || 0, selesai: (progressFitur.nsync || 0) > 0 ? 2 : 1, total: 2 },
+    { nama: "N-Smart", progress: progressFitur.nsmart || 0, selesai: (progressFitur.nsmart || 0) > 0 ? 3 : 1, total: 3 },
+    { nama: "N-Rush", progress: progressFitur.nrush || 0, selesai: (progressFitur.nrush || 0) > 0 ? 3 : 0, total: 3 },
+  ];
+
+  const performaDinamis = {
+    radar: {
+      akurasi: competencyScores.proceduralSkills || 0,
+      kecepatan: competencyScores.emergencyDecision || 0,
+      patientSafety: competencyScores.patientSafety || 0,
+      clinicalReasoning: competencyScores.clinicalReasoning || 0,
+      komunikasi: competencyScores.communication || 0,
+    },
+    progressFitur: progressData,
+    riwayatSesi: sessionHistory
+  };
 
   return (
     <div className="space-y-8">
@@ -27,7 +49,7 @@ const NTrack = () => {
           <h1 className="section-title">📊 N-Track — Performance Analytics</h1>
           <p className="section-subtitle">Pantau perkembangan kompetensi klinis kamu secara real-time</p>
         </div>
-        <button onClick={() => { exportPerformaPDF(user, performaMahasiswa); toast.success('PDF berhasil di-export!'); }}
+        <button onClick={() => { exportPerformaPDF(user, performaDinamis); toast.success('PDF berhasil di-export!'); }}
           className="btn-primary flex items-center gap-2">
           <HiDownload /> Export PDF
         </button>
@@ -72,7 +94,7 @@ const NTrack = () => {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="card">
         <h2 className="text-lg font-bold text-nerva-navy mb-4">📈 Progress Per Fitur</h2>
         <div className="space-y-4">
-          {progressFitur.map((f) => (
+          {progressData.map((f) => (
             <div key={f.nama} className="flex items-center gap-4">
               <span className="w-20 text-sm font-semibold text-nerva-navy">{f.nama}</span>
               <div className="flex-1">
@@ -101,7 +123,7 @@ const NTrack = () => {
               </tr>
             </thead>
             <tbody>
-              {riwayatSesi.map((sesi) => (
+              {sessionHistory.map((sesi) => (
                 <tr key={sesi.id} className="border-b border-nerva-light/50 hover:bg-nerva-gray transition-colors">
                   <td className="py-3">
                     <span className="bg-nerva-light text-nerva-royal px-2 py-1 rounded-full text-xs font-semibold">

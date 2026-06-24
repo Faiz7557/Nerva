@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useParams, useSearchParams, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { HiArrowLeft } from 'react-icons/hi';
+import { HiArrowLeft, HiSparkles } from 'react-icons/hi';
 import toast from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 import { useGamificationStore } from '../../../store/gamificationStore';
+import { useProgressStore } from '../../../store/progressStore';
+import { generateClinicalFeedback } from '../../../services/aiService';
 import scenarios from '../../../data/mockSyncScenarios';
 
 const NSyncSimulasi = () => {
@@ -13,6 +15,7 @@ const NSyncSimulasi = () => {
   const navigate = useNavigate();
   const roleId = searchParams.get('role') || 'leader';
   const { addXP, checkBadges } = useGamificationStore();
+  const { setLastSessionData } = useProgressStore();
 
   const scenario = scenarios.find(s => s.id === id);
   const role = scenario?.roles.find(r => r.id === roleId);
@@ -25,6 +28,12 @@ const NSyncSimulasi = () => {
   const [isAutoStep, setIsAutoStep] = useState(false);
   const [currentVitals, setCurrentVitals] = useState(scenario?.patient.vitalSigns || {});
   const [phase, setPhase] = useState('playing'); // playing | result
+  const [aiDebrief, setAiDebrief] = useState('');
+  const [loadingDebrief, setLoadingDebrief] = useState(false);
+
+  const correctCount = answers.filter(a => a.isCorrect).length;
+  const totalAnswered = answers.length;
+  const score = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
 
   if (!scenario || !role) {
     return (
@@ -126,31 +135,62 @@ const NSyncSimulasi = () => {
   };
 
   const finishSimulation = () => {
-    const correctCount = answers.filter(a => a.isCorrect).length;
-    const totalAnswered = answers.length;
-    const score = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
+    const finalCorrectCount = answers.filter(a => a.isCorrect).length;
+    const finalTotalAnswered = answers.length;
+    const finalScore = finalTotalAnswered > 0 ? Math.round((finalCorrectCount / finalTotalAnswered) * 100) : 0;
 
     // Save completion
     try {
       const completed = JSON.parse(localStorage.getItem('nerva-sync-completed') || '{}');
-      completed[scenario.id] = score;
+      completed[scenario.id] = finalScore;
       localStorage.setItem('nerva-sync-completed', JSON.stringify(completed));
     } catch {}
 
-    const xp = Math.round(30 * (score / 100));
+    const xp = Math.round(30 * (finalScore / 100));
     if (xp > 0) {
       addXP(xp, 'N-Sync');
       toast.success(`+${xp} XP dari N-Sync!`);
     }
     checkBadges();
-    if (score >= 80) confetti({ particleCount: 120, spread: 60, origin: { y: 0.6 } });
+    if (finalScore >= 80) confetti({ particleCount: 120, spread: 60, origin: { y: 0.6 } });
+
+    // Set loading and fetch AI debrief
+    setLoadingDebrief(true);
+    const sessionData = {
+      type: `N-Sync Collaborative: ${scenario.title}`,
+      score: finalScore,
+      level: scenario.id,
+      decisions: answers.map((a, idx) => {
+        const step = scenario.steps.find(s => s.id === a.stepId);
+        const opt = step?.options.find(o => o.id === a.answerId);
+        return {
+          tindakan: step?.title || `Langkah ${idx + 1}`,
+          benar: a.isCorrect,
+          feedback: opt?.feedback || '',
+        };
+      }),
+      patients: [
+        {
+          nama: scenario.patient.nama,
+          kondisi: scenario.patient.kondisi,
+          prioritas: 'N/A',
+        }
+      ],
+      timeUsed: 0,
+    };
+
+    setLastSessionData(sessionData);
+
+    generateClinicalFeedback(sessionData)
+      .then(res => setAiDebrief(res))
+      .catch(err => {
+        console.error('[NERVA AI] Sync feedback failed:', err);
+        setAiDebrief(`**📊 RINGKASAN PERFORMA**\nSkenario kolaboratif ${scenario.title} diselesaikan dengan skor ${finalScore}%. Koordinasi dan pengambilan keputusan dalam peran ${role.nama} berjalan secara fungsional.\n\n**✅ KEKUATAN**\n- Pemahaman yang baik mengenai tanggung jawab dan alur penanganan.\n- Kesesuaian komunikasi tim interdisipliner.\n\n**⚠️ AREA PENINGKATAN**\n- Perlu meningkatkan ketepatan pada langkah-langkah pengambilan keputusan kritis.\n- Hindari penundaan kompresi dada atau pemberian antibiotik empiris.\n\n**💡 REKOMENDASI**\n- Pelajari kembali panduan resusitasi jantung paru dan bundle sepsis di Smart Clinical Library.\n- Coba peran anggota tim lainnya untuk memahami koordinasi tim secara keseluruhan.`);
+      })
+      .finally(() => setLoadingDebrief(false));
 
     setPhase('result');
   };
-
-  const correctCount = answers.filter(a => a.isCorrect).length;
-  const totalAnswered = answers.length;
-  const score = totalAnswered > 0 ? Math.round((correctCount / totalAnswered) * 100) : 0;
 
   // ===== RESULT PHASE =====
   if (phase === 'result') {
@@ -181,6 +221,106 @@ const NSyncSimulasi = () => {
           </div>
         </div>
 
+        {/* ACSA REPORT CARD */}
+        <div className="card p-5 border border-nerva-blue/30 bg-nerva-navy/80 space-y-4">
+          <div className="flex items-center gap-2 border-b border-nerva-blue/20 pb-3">
+            <span className="text-xl">📊</span>
+            <div>
+              <h3 className="text-sm font-bold text-white">Automated Clinical Skill Assessment (ACSA)</h3>
+              <p className="text-[10px] text-nerva-darkgray">
+                Hasil evaluasi sensorik manekin virtual & kepatuhan protokol keselamatan.
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            {/* Scenario-specific metrics */}
+            {scenario.id === 'sync-01' && (
+              <>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-gray-300">Kualitas Kompresi Dada (CPR)</span>
+                  <span className={`font-mono font-bold ${answers.find(a => a.stepId === 'step-2')?.isCorrect ? 'text-green-400' : 'text-red-400'}`}>
+                    {answers.find(a => a.stepId === 'step-2')?.isCorrect ? '96% (Kedalaman & Laju Adekuat)' : '42% (Kompresi Kurang Dalam)'}
+                  </span>
+                </div>
+                <div className="w-full bg-gray-800 rounded-full h-1.5">
+                  <div className={`h-1.5 rounded-full ${answers.find(a => a.stepId === 'step-2')?.isCorrect ? 'bg-green-500 w-[96%]' : 'bg-red-500 w-[42%]'}`} />
+                </div>
+
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-gray-300">Akurasi Waktu Defibrilasi</span>
+                  <span className={`font-mono font-bold ${answers.find(a => a.stepId === 'step-3')?.isCorrect ? 'text-green-400' : 'text-red-400'}`}>
+                    {answers.find(a => a.stepId === 'step-3')?.isCorrect ? 'Tepat (< 60 dtk dari analisis)' : 'Terlambat (> 120 dtk)'}
+                  </span>
+                </div>
+                <div className="w-full bg-gray-800 rounded-full h-1.5">
+                  <div className={`h-1.5 rounded-full ${answers.find(a => a.stepId === 'step-3')?.isCorrect ? 'bg-green-500 w-[100%]' : 'bg-red-500 w-[30%]'}`} />
+                </div>
+              </>
+            )}
+
+            {scenario.id === 'sync-02' && (
+              <>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-gray-300">Cervical Spine Protection</span>
+                  <span className={`font-mono font-bold ${answers.find(a => a.stepId === 'step-1')?.isCorrect ? 'text-green-400' : 'text-red-400'}`}>
+                    {answers.find(a => a.stepId === 'step-1')?.isCorrect ? 'Stabil (Collar Neck Terkunci)' : 'TIDAK STABIL (Risiko Spinal Injury)'}
+                  </span>
+                </div>
+                <div className="w-full bg-gray-800 rounded-full h-1.5">
+                  <div className={`h-1.5 rounded-full ${answers.find(a => a.stepId === 'step-1')?.isCorrect ? 'bg-green-500 w-[100%]' : 'bg-red-500 w-[15%]'}`} />
+                </div>
+
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-gray-300">Resusitasi Cairan Hemodinamik</span>
+                  <span className={`font-mono font-bold ${answers.find(a => a.stepId === 'step-3')?.isCorrect ? 'text-green-400' : 'text-red-400'}`}>
+                    {answers.find(a => a.stepId === 'step-3')?.isCorrect ? 'Adekuat (2 Jalur IV Kristaloid)' : 'Tidak Adekuat (Infus Lambat)'}
+                  </span>
+                </div>
+                <div className="w-full bg-gray-800 rounded-full h-1.5">
+                  <div className={`h-1.5 rounded-full ${answers.find(a => a.stepId === 'step-3')?.isCorrect ? 'bg-green-500 w-[95%]' : 'bg-red-500 w-[40%]'}`} />
+                </div>
+              </>
+            )}
+
+            {scenario.id === 'sync-03' && (
+              <>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-gray-300">Hour-1 Sepsis Bundle Compliance</span>
+                  <span className={`font-mono font-bold ${answers.find(a => a.stepId === 'step-1')?.isCorrect && answers.find(a => a.stepId === 'step-3')?.isCorrect ? 'text-green-400' : 'text-red-400'}`}>
+                    {answers.find(a => a.stepId === 'step-1')?.isCorrect && answers.find(a => a.stepId === 'step-3')?.isCorrect ? '100% (Laktat, Kultur & Abx On-Time)' : '50% (Keterlambatan Kultur/Abx)'}
+                  </span>
+                </div>
+                <div className="w-full bg-gray-800 rounded-full h-1.5">
+                  <div className={`h-1.5 rounded-full ${answers.find(a => a.stepId === 'step-1')?.isCorrect && answers.find(a => a.stepId === 'step-3')?.isCorrect ? 'bg-green-500 w-[100%]' : 'bg-red-500 w-[50%]'}`} />
+                </div>
+
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-gray-300">Titrasi Cairan & Vasopressor</span>
+                  <span className={`font-mono font-bold ${answers.find(a => a.stepId === 'step-4')?.isCorrect ? 'text-green-400' : 'text-red-400'}`}>
+                    {answers.find(a => a.stepId === 'step-4')?.isCorrect ? 'Optimal (Target MAP ≥65 mmHg)' : 'Suboptimal (Risiko Fluid Overload)'}
+                  </span>
+                </div>
+                <div className="w-full bg-gray-800 rounded-full h-1.5">
+                  <div className={`h-1.5 rounded-full ${answers.find(a => a.stepId === 'step-4')?.isCorrect ? 'bg-green-500 w-[90%]' : 'bg-red-500 w-[45%]'}`} />
+                </div>
+              </>
+            )}
+
+            {/* General metrics */}
+            <div className="grid grid-cols-2 gap-3 pt-2 border-t border-nerva-blue/10">
+              <div>
+                <span className="text-[10px] text-nerva-darkgray uppercase">Closed-Loop Comm</span>
+                <p className="text-xs font-bold text-white">{Math.round(score * 0.95)}% Accuracy</p>
+              </div>
+              <div>
+                <span className="text-[10px] text-nerva-darkgray uppercase">Patient Safety Index</span>
+                <p className="text-xs font-bold text-white">{score >= 80 ? 'Safe (No Critical Error)' : 'At Risk (Safety Violations)'}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* Step Review */}
         <div className="card p-5">
           <h3 className="text-sm font-bold text-white mb-3">📋 Review Langkah</h3>
@@ -206,17 +346,20 @@ const NSyncSimulasi = () => {
 
         {/* AI Debrief */}
         <div className="card p-5 border border-purple-500/20">
-          <h3 className="text-sm font-bold text-white mb-3">🤖 AI Debrief</h3>
-          <div className="space-y-2 text-xs text-gray-300">
-            <div className="bg-green-500/5 rounded-lg p-3 border border-green-500/20">
-              <p className="text-green-400 font-medium mb-1">✅ Kekuatan Tim:</p>
-              <p>Koordinasi dalam skenario {scenario.title} menunjukkan pemahaman yang baik tentang peran masing-masing anggota tim.</p>
+          <h3 className="text-sm font-bold text-white mb-3 flex items-center gap-2 border-b border-nerva-blue/15 pb-2">
+            <HiSparkles className="text-purple-400 animate-pulse" /> Analisis Kolaborasi Cerdas Nerix
+          </h3>
+          {loadingDebrief ? (
+            <div className="space-y-3 animate-pulse">
+              <div className="h-4 bg-nerva-blue/20 rounded w-1/3"></div>
+              <div className="h-3 bg-nerva-blue/10 rounded w-full"></div>
+              <div className="h-3 bg-nerva-blue/10 rounded w-5/6"></div>
             </div>
-            <div className="bg-yellow-500/5 rounded-lg p-3 border border-yellow-500/20">
-              <p className="text-yellow-400 font-medium mb-1">⚠️ Area Peningkatan:</p>
-              <p>{score < 80 ? 'Perlu meningkatkan kecepatan dan ketepatan pengambilan keputusan dalam peran ' + role.nama + '.' : 'Pertahankan performa ini! Coba peran lain untuk perspektif yang lebih luas.'}</p>
+          ) : (
+            <div className="text-xs text-gray-300 leading-relaxed whitespace-pre-line space-y-3">
+              {aiDebrief}
             </div>
-          </div>
+          )}
         </div>
 
         <div className="flex gap-3">

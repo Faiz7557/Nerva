@@ -2,44 +2,55 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { sopList } from '../../../data/mockSOP';
 import { useGamificationStore } from '../../../store/gamificationStore';
+import { useProgressStore } from '../../../store/progressStore';
 import { HiArrowLeft, HiArrowRight, HiExclamation, HiCheck } from 'react-icons/hi';
 import { motion, AnimatePresence } from 'framer-motion';
 import ProgressBar from '../../../components/shared/ProgressBar';
 import toast from 'react-hot-toast';
 
-const NPathDetail = () => {
+const NLabsProcedureDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const sop = sopList.find(s => s.id === id);
   const { addXP, updateStat } = useGamificationStore();
-  const [currentStep, setCurrentStep] = useState(0);
-  const [checkedItems, setCheckedItems] = useState({});
+  
+  const { sopProgress, setSopProgress } = useProgressStore();
+  const activeProgress = sopProgress[id] || { currentStep: 0, checkedItems: {} };
+  const currentStep = activeProgress.currentStep;
+  const checkedItems = activeProgress.checkedItems;
 
-  if (!sop) {
-    return (
-      <div className="text-center py-20">
-        <p className="text-5xl mb-4">🗺️</p>
-        <p className="text-nerva-darkgray text-lg">SOP tidak ditemukan</p>
-        <button onClick={() => navigate('/dashboard/npath')} className="btn-primary mt-4">Kembali ke N-Path</button>
-      </div>
-    );
-  }
-
-  const langkah = sop.langkah[currentStep];
-  const progress = ((currentStep + 1) / sop.langkah.length) * 100;
+  const setCurrentStep = (step) => {
+    setSopProgress(id, step, checkedItems);
+  };
 
   const toggleCheck = (stepIdx, itemIdx) => {
     const key = `${stepIdx}-${itemIdx}`;
-    setCheckedItems(prev => ({ ...prev, [key]: !prev[key] }));
+    const nextChecked = { ...checkedItems, [key]: !checkedItems[key] };
+    setSopProgress(id, currentStep, nextChecked);
   };
 
   const isChecked = (stepIdx, itemIdx) => checkedItems[`${stepIdx}-${itemIdx}`] || false;
 
+  if (!sop) {
+    return (
+      <div className="text-center py-20">
+        <p className="text-5xl mb-4">📋</p>
+        <p className="text-nerva-darkgray text-lg">SOP tidak ditemukan</p>
+        <button onClick={() => navigate('/dashboard/nlabs?tab=procedure')} className="btn-primary mt-4">
+          Kembali ke N-Labs
+        </button>
+      </div>
+    );
+  }
+
+  const langkah = sop.langkah[currentStep] || sop.langkah[0];
+  const progress = ((currentStep + 1) / sop.langkah.length) * 100;
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <button onClick={() => navigate('/dashboard/npath')}
+      <button onClick={() => navigate('/dashboard/nlabs?tab=procedure')}
         className="flex items-center gap-2 text-nerva-darkgray hover:text-nerva-royal transition-colors font-medium">
-        <HiArrowLeft /> Kembali ke N-Path
+        <HiArrowLeft /> Kembali ke N-Labs
       </button>
 
       {/* Header */}
@@ -143,11 +154,11 @@ const NPathDetail = () => {
           </button>
         ) : (
           <button onClick={() => {
-            addXP(20, `SOP: ${sop.judul}`);
+            addXP(20, `N-Labs: ${sop.judul}`);
             updateStat('sopSelesai', (v) => v + 1);
             updateStat('totalSesi', (v) => v + 1);
-            toast.success('✅ SOP selesai! +20 XP', { icon: '🗺️' });
-            navigate('/dashboard/npath');
+            toast.success('✅ Prosedur selesai! +20 XP', { icon: '🗺️' });
+            navigate('/dashboard/nlabs?tab=procedure');
           }}
             className="btn-teal flex items-center gap-2">
             ✅ Selesai
@@ -158,4 +169,4 @@ const NPathDetail = () => {
   );
 };
 
-export default NPathDetail;
+export default NLabsProcedureDetail;

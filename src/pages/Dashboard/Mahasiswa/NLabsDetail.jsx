@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { materiList } from '../../../data/mockMateri';
+import { useMateriStore } from '../../../store/materiStore';
 import { useProgress } from '../../../hooks/useProgress';
 import { useGamificationStore } from '../../../store/gamificationStore';
 import { HiArrowLeft, HiBookmark, HiBookmarkAlt, HiExternalLink } from 'react-icons/hi';
@@ -11,6 +11,7 @@ const NLabsDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const { isBookmarked, toggleBookmark } = useProgress();
+  const { materiList } = useMateriStore();
 
   const materi = materiList.find(m => m.id === id);
   const { addXP, updateStat } = useGamificationStore();
@@ -51,10 +52,17 @@ const NLabsDetail = () => {
           <div className="flex items-center gap-4">
             <div className="text-5xl">{materi.icon}</div>
             <div>
-              <span className="text-xs font-semibold text-nerva-royal bg-nerva-light px-2 py-0.5 rounded-full">
-                {materi.kategori}
-              </span>
-              <h1 className="text-2xl font-bold text-nerva-navy mt-1">{materi.judul}</h1>
+              <div className="flex flex-wrap gap-2 items-center">
+                <span className="text-xs font-semibold text-nerva-royal bg-nerva-light px-2 py-0.5 rounded-full">
+                  {materi.kategori}
+                </span>
+                {materi.evidenceLevel && (
+                  <span className="text-xs font-semibold text-white bg-indigo-600 px-2 py-0.5 rounded-full flex items-center gap-1">
+                    🏆 {materi.evidenceLevel}
+                  </span>
+                )}
+              </div>
+              <h1 className="text-2xl font-bold text-nerva-navy mt-2">{materi.judul}</h1>
               <p className="text-sm text-nerva-darkgray mt-1">✅ Divalidasi oleh {materi.validasi}</p>
             </div>
           </div>
@@ -80,6 +88,26 @@ const NLabsDetail = () => {
           ))}
         </div>
       </motion.div>
+
+      {/* Evidence-Based Practice (EBP) Grading Card */}
+      {materi.evidenceLevel && (
+        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="card border-l-4 border-indigo-500 space-y-3">
+          <h2 className="text-lg font-bold text-nerva-navy flex items-center gap-2">
+            <span>🛡️</span> Evidence-Based Health Grading (EBP)
+          </h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-md">
+              Tingkat Bukti: {materi.evidenceLevel}
+            </span>
+            <span className="text-[11px] text-nerva-darkgray">
+              Hierarki Validasi Keperawatan Nasional & Global
+            </span>
+          </div>
+          <p className="text-xs text-nerva-darkgray leading-relaxed bg-nerva-gray p-3 rounded-lg border border-nerva-light">
+            <strong>Keterangan Bukti Ilmiah:</strong> {materi.evidenceDesc || 'Materi ini disusun berdasarkan standar kompetensi dan riset klinis terstandar.'}
+          </p>
+        </motion.div>
+      )}
 
       {/* Algoritma */}
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="card">
@@ -134,8 +162,8 @@ const NLabsDetail = () => {
 
       {/* Action Buttons */}
       <div className="flex gap-4">
-        <button onClick={() => navigate('/dashboard/npath')} className="btn-primary flex items-center gap-2">
-          Lanjut ke N-Path →
+        <button onClick={() => navigate('/dashboard/nlabs?tab=procedure')} className="btn-primary flex items-center gap-2">
+          Lanjut ke Panduan Prosedur →
         </button>
         <button onClick={() => {
           const wasBookmarked = isBookmarked(materi.id);

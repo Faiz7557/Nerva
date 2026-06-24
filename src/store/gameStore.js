@@ -39,6 +39,7 @@ export const useGameStore = create((set, get) => ({
         skor: 0,
         tertangani: false,
         memburuk: false,
+        triageStatus: 'pending', // Triage status is pending until triaged
       })),
       pasienDipilih: null,
       timerGlobal: levelData.timer,
@@ -54,6 +55,56 @@ export const useGameStore = create((set, get) => ({
   },
 
   pilihPasien: (id) => set({ pasienDipilih: id, lastFeedback: null }),
+
+  tugasTriase: (pasienId, tag) => set((state) => {
+    const pasienTarget = state.pasien.find(p => p.id === pasienId);
+    if (!pasienTarget) return state;
+
+    const isCorrect = pasienTarget.prioritas.toLowerCase() === tag.toLowerCase();
+    
+    // Triage feedback explanations based on START algorithm
+    let explanation = '';
+    if (pasienTarget.prioritas === 'merah') {
+      explanation = `Tepat! Pasien kategori MERAH (Immediate) karena kondisi kritis mengancam nyawa (Respirasi >30x/mnt, CRT >2 dtk, atau penurunan GCS).`;
+    } else if (pasienTarget.prioritas === 'kuning') {
+      explanation = `Tepat! Pasien kategori KUNING (Delayed) karena cedera bermakna tetapi hemodinamik stabil dan mematuhi perintah.`;
+    } else if (pasienTarget.prioritas === 'hijau') {
+      explanation = `Tepat! Pasien kategori HIJAU (Minor/Walking Wounded) karena luka ringan dan dapat berjalan mandiri.`;
+    } else if (pasienTarget.prioritas === 'hitam') {
+      explanation = `Tepat! Pasien kategori HITAM (Deceased) karena tidak ada napas spontan setelah reposisi jalan napas dibuka.`;
+    }
+
+    if (!isCorrect) {
+      explanation = `Kurang tepat. Pasien ini sebenarnya kategori ${pasienTarget.prioritas.toUpperCase()}. Periksa tanda vital: Respirasi, Perfusi, dan Mental Status.`;
+    }
+
+    const pasienBaru = state.pasien.map(p => {
+      if (p.id !== pasienId) return p;
+      return {
+        ...p,
+        triageStatus: 'triaged',
+        skor: isCorrect ? p.skor + 20 : p.skor, // Bonus 20 points for correct triage
+      };
+    });
+
+    const timelineEvent = {
+      id: `evt-triage-${Date.now()}`,
+      timestamp: formatTimeShort(state.timerGlobal),
+      action: 'triage',
+      patient: pasienTarget.nama,
+      isCorrect,
+      feedback: isCorrect ? `Triase tepat: ${tag.toUpperCase()}` : `Triase salah: memilih ${tag.toUpperCase()} (seharusnya ${pasienTarget.prioritas.toUpperCase()})`,
+    };
+
+    return {
+      pasien: pasienBaru,
+      lastFeedback: {
+        tipe: isCorrect ? 'benar' : 'salah',
+        pesan: explanation,
+      },
+      timelineEvents: [...state.timelineEvents, timelineEvent]
+    };
+  }),
 
   lakukanTindakan: (tindakanId) => set((state) => {
     const pasienId = state.pasienDipilih;

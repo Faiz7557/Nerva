@@ -9,38 +9,69 @@ import {
   COMPETENCY_ASSESSMENT_PROMPT,
   DIGITAL_LITERACY_PROMPT,
   DECISION_ANALYSIS_PROMPT,
+  ASK_NERIX_PROMPT,
+  GENERATE_CASE_PROMPT,
   generateFeedbackPrompt,
   generateAssessmentPrompt,
   generateTutorChatPrompt,
   generateDigitalLiteracyQuizPrompt,
+  generateAskNerixPrompt,
+  generateCasePrompt,
 } from './aiPrompts';
-
-// Initialize Gemini client
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY;
 
 let genAI = null;
 let model = null;
 
+const getApiKey = () => {
+  return localStorage.getItem('nerva_gemini_api_key') || import.meta.env.VITE_GEMINI_API_KEY || '';
+};
+
+const getModelName = () => {
+  return localStorage.getItem('nerva_gemini_model') || 'gemini-2.0-flash';
+};
+
 const initializeAI = () => {
-  if (!API_KEY) {
-    console.warn('[NERVA AI] No API key found. AI features will use fallback mode.');
+  const key = getApiKey();
+  if (!key) {
+    genAI = null;
+    model = null;
     return false;
   }
   try {
-    genAI = new GoogleGenerativeAI(API_KEY);
-    // Use gemini-2.0-flash for free tier — fast and capable
-    model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+    genAI = new GoogleGenerativeAI(key);
+    model = genAI.getGenerativeModel({ model: getModelName() });
     return true;
   } catch (error) {
     console.error('[NERVA AI] Initialization failed:', error);
+    genAI = null;
+    model = null;
     return false;
   }
 };
 
+export const saveAIConfig = (key, modelName) => {
+  if (key) localStorage.setItem('nerva_gemini_api_key', key);
+  else localStorage.removeItem('nerva_gemini_api_key');
+  
+  if (modelName) localStorage.setItem('nerva_gemini_model', modelName);
+  
+  // Re-initialize
+  initializeAI();
+  // Trigger update event
+  window.dispatchEvent(new CustomEvent('nerva_ai_config_updated'));
+};
+
+export const getAIConfig = () => {
+  return {
+    apiKey: getApiKey(),
+    modelName: getModelName(),
+    isOnline: initializeAI(),
+  };
+};
+
 // Check if AI is available
 export const isAIAvailable = () => {
-  if (!model) initializeAI();
-  return !!model;
+  return initializeAI();
 };
 
 /**
@@ -272,6 +303,106 @@ const generateFallbackDecisionAnalysis = (decisions) => {
   return `Dari ${total} keputusan yang diambil, ${correct} keputusan tepat (${Math.round((correct/total)*100)}%). Pola menunjukkan ${correct > total/2 ? 'pemahaman yang baik' : 'perlunya peningkatan'} dalam clinical reasoning.`;
 };
 
+// Fallback search algorithm mapping when Gemini is not configured/offline
+const generateFallbackAskNerix = (query, availableMaterials) => {
+  const q = query.toLowerCase();
+  
+  // Keyword mapping to find best matching materials
+  const matched = availableMaterials.filter(m => {
+    const titleMatch = m.judul.toLowerCase().includes(q) || 
+                       m.judul.toLowerCase().split(' ').some(word => word.length > 3 && q.includes(word));
+    const catMatch = m.kategori.toLowerCase().includes(q);
+    const summaryMatch = m.ringkasan.toLowerCase().includes(q);
+    return titleMatch || catMatch || summaryMatch;
+  }).map(m => m.id).slice(0, 2);
+
+  return {
+    rekomendasiId: matched,
+    alasan: `[Mode Offline] Menampilkan materi yang cocok secara teks dengan kata kunci pencarian Anda: "${query}".`,
+    tindakanAwal: matched.length > 0 
+      ? `Pelajari protokol penanganan untuk "${availableMaterials.find(m => m.id === matched[0]).judul}" sebagai tindakan keperawatan awal.`
+      : "Silakan masukkan kata kunci klinis atau keluhan pasien yang berbeda untuk mendapatkan rekomendasi."
+  };
+};
+
+export const askNerix = async (query, availableMaterials) => {
+  try {
+    const prompt = generateAskNerixPrompt(query, availableMaterials);
+    const response = await sendToGemini(ASK_NERIX_PROMPT, prompt, {
+      temperature: 0.3, // Lebih rendah agar lebih deterministik
+    });
+    return parseJSONResponse(response);
+  } catch (error) {
+    // If offline or no API key, fallback to local match
+    return generateFallbackAskNerix(query, availableMaterials);
+  }
+};
+
+// Fallback search algorithm mapping when Gemini is not configured/offline
+const generateFallbackClinicalCase = (category, difficulty) => {
+  const fallbackDatabase = {
+    'Kedaruratan': {
+      judul: 'Penanganan Trauma Dada Akselerasi',
+      vital: { TD: "95/55 mmHg", RR: "26x/menit", SpO2: "91%", nadi: "115x/menit", suhu: "36.9°C" },
+      pasien: { nama: "Tn. Doni", usia: 32, keluhan: "Nyeri dada hebat dan sesak napas setelah benturan setir mobil", riwayat: "Tidak ada" },
+      langkah: [
+        {
+          id: "l1",
+          pertanyaan: "Pasien mengeluh sesak napas berat dan ada jejas di dada kanan. Suara napas dada kanan menurun. Apa tindakan pertama?",
+          pilihan: [
+            { id: "a", teks: "Posisikan semi-fowler dan berikan O2 masker 8-10 L/mnt", benar: true, feedback: "Tepat! Posisikan semi-fowler membantu ekspansi paru dan suplai oksigen konsentrasi tinggi via non-rebreathing mask sangat penting untuk hipoksia berat." },
+            { id: "b", teks: "Lakukan rontgen dada portable segera", benar: false, feedback: "Rontgen dada penting, tapi stabilisasi napas dan oksigenasi jauh lebih mendesak." },
+            { id: "c", teks: "Berikan obat antinyeri ketorolac IV", benar: false, feedback: "Analgesik dibutuhkan nanti, prioritas utama saat ini adalah kelancaran jalan napas dan oksigenasi." },
+            { id: "d", teks: "Rujuk ke RS tipe A terdekat", benar: false, feedback: "Merujuk pasien tidak stabil tanpa resusitasi awal sangat berbahaya bagi keselamatan pasien." }
+          ],
+          kondisiSetelah: { SpO2: "94%", RR: "22x/menit", pesan: "Setelah pemberian oksigen dan posisi semi-fowler, saturasi naik dan sesak berkurang." }
+        }
+      ]
+    },
+    'Medikal': {
+      judul: 'Krisis Hipertensi Emergensi',
+      vital: { TD: "210/120 mmHg", RR: "22x/menit", SpO2: "96%", nadi: "98x/menit", suhu: "36.7°C" },
+      pasien: { nama: "Ny. Tina", usia: 54, keluhan: "Sakit kepala hebat disertai pandangan kabur dan mual", riwayat: "Hipertensi tidak terkontrol 5 tahun" },
+      langkah: [
+        {
+          id: "l1",
+          pertanyaan: "Tekanan darah Ny. Tina sangat tinggi (210/120 mmHg) disertai keluhan neurologis (pandangan kabur). Prioritas keperawatan?",
+          pilihan: [
+            { id: "a", teks: "Baringkan pasien di tempat tidur tenang, batasi stimulasi, siapkan akses IV", benar: true, feedback: "Tepat! Istirahat baring (bed rest) di ruangan tenang mengurangi stimulasi simpatis yang menaikkan TD. Akses IV penting untuk pemberian antihipertensi parenteral." },
+            { id: "b", teks: "Berikan minum air hangat sebanyak-banyaknya", benar: false, feedback: "Cairan berlebih berisiko memperberat edema otak atau edema paru pada krisis hipertensi." },
+            { id: "c", teks: "Minta pasien jalan-jalan agar darah mengalir lancar", benar: false, feedback: "Aktivitas fisik berisiko memicu pecahnya pembuluh darah otak (Stroke hemoragik)." },
+            { id: "d", teks: "Berikan double dosis obat hipertensi oral sendiri", benar: false, feedback: "Pemberian obat hipertensi oral dosis tinggi secara sembarangan dapat menurunkan TD terlalu drastis yang memicu iskemia serebral." }
+          ],
+          kondisiSetelah: { SpO2: "97%", RR: "18x/menit", pesan: "Kondisi Ny. Tina stabil di bed. Tim medis menyiapkan titrasi obat antihipertensi IV." }
+        }
+      ]
+    }
+  };
+
+  const selectedCase = fallbackDatabase[category] || fallbackDatabase['Kedaruratan'];
+
+  return {
+    judul: `[Offline] ${selectedCase.judul}`,
+    kategori: category,
+    tingkat: difficulty,
+    pasien: selectedCase.pasien,
+    langkah: selectedCase.langkah
+  };
+};
+
+export const generateClinicalCase = async (category, difficulty) => {
+  try {
+    const prompt = generateCasePrompt(category, difficulty);
+    const response = await sendToGemini(GENERATE_CASE_PROMPT, prompt, {
+      temperature: 0.8,
+    });
+    return parseJSONResponse(response);
+  } catch (error) {
+    // If offline or error, return fallback case
+    return generateFallbackClinicalCase(category, difficulty);
+  }
+};
+
 export default {
   isAIAvailable,
   generateClinicalFeedback,
@@ -279,4 +410,8 @@ export default {
   generateDigitalLiteracyQuiz,
   chatWithTutor,
   analyzeDecisionPattern,
+  askNerix,
+  generateClinicalCase,
+  saveAIConfig,
+  getAIConfig,
 };

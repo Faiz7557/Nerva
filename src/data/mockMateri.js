@@ -6,6 +6,8 @@ export const materiList = [
     icon: "🫁",
     validasi: "dr. Siti Rahayu, M.Kep",
     sumber: ["SDKI 2017", "WHO Guideline 2023"],
+    evidenceLevel: "Level Ia",
+    evidenceDesc: "Systematic Review of Randomized Controlled Trials (AHA Guidelines 2023)",
     ringkasan: "Sesak napas akut memerlukan penanganan cepat dan sistematis.",
     algoritma: [
       { kondisi: "SpO2 < 90%", tindakan: "Berikan O2, atur posisi semi-fowler" },
@@ -27,6 +29,8 @@ export const materiList = [
     icon: "❤️",
     validasi: "dr. Ahmad Fauzi, Sp.EM",
     sumber: ["AHA Guidelines 2020", "ACLS Protocol"],
+    evidenceLevel: "Level Ia",
+    evidenceDesc: "High-Quality Systematic Review of Cohort & Practice Guidelines (AHA 2020)",
     ringkasan: "Basic Life Support untuk henti jantung dewasa.",
     algoritma: [
       { kondisi: "Tidak ada respons + tidak bernapas", tindakan: "Aktifkan emergency response, mulai CPR" },
@@ -48,6 +52,8 @@ export const materiList = [
     icon: "🩸",
     validasi: "dr. Maya Sari, M.Kep",
     sumber: ["ATLS Protocol", "SDKI 2017"],
+    evidenceLevel: "Level Ib",
+    evidenceDesc: "Randomized Controlled Trial (ATLS Guidelines 10th Edition)",
     ringkasan: "Penanganan syok akibat kehilangan volume cairan.",
     algoritma: [
       { kondisi: "TD < 90 mmHg + takikardia", tindakan: "Pasang IV line 2 jalur, bolus NaCl 0.9%" },
@@ -69,6 +75,8 @@ export const materiList = [
     icon: "🏥",
     validasi: "dr. Budi Santoso, Sp.EM",
     sumber: ["START Triage Protocol", "Pedoman IGD Indonesia"],
+    evidenceLevel: "Level IIa",
+    evidenceDesc: "Well-designed Controlled Study without Randomization (START Protocol)",
     ringkasan: "Simple Triage and Rapid Treatment untuk korban massal.",
     algoritma: [
       { kondisi: "Tidak bernapas setelah reposisi airway", tindakan: "HITAM — meninggal/tidak dapat diselamatkan" },
@@ -91,6 +99,8 @@ export const materiList = [
     icon: "💉",
     validasi: "Ns. Dewi Rahayu, M.Kep",
     sumber: ["SOP RSUP 2023", "SDKI 2017"],
+    evidenceLevel: "Level Ib",
+    evidenceDesc: "Individual Randomized Controlled Trial with Narrow Confidence Interval",
     ringkasan: "Prosedur pemasangan akses intravena perifer.",
     algoritma: [
       { kondisi: "Vena tidak terlihat", tindakan: "Hangatkan area, minta pasien pump tangan" },
@@ -112,6 +122,8 @@ export const materiList = [
     icon: "💔",
     validasi: "dr. Rini Kartika, Sp.JP",
     sumber: ["ESC Guidelines 2023", "SDKI 2017"],
+    evidenceLevel: "Level Ia",
+    evidenceDesc: "Systematic Review of RCTs with Meta-Analysis (ESC Guidelines 2023)",
     ringkasan: "Assessment dan penanganan awal nyeri dada akut.",
     algoritma: [
       { kondisi: "Nyeri dada + EKG ST elevasi", tindakan: "Aktivasi code STEMI, aspirinase, O2" },
@@ -133,6 +145,8 @@ export const materiList = [
     icon: "⚠️",
     validasi: "dr. Ahmad Fauzi, Sp.EM",
     sumber: ["EAACI Anaphylaxis Guidelines 2021", "SDKI 2017"],
+    evidenceLevel: "Level Ia",
+    evidenceDesc: "Guideline based on Systematic Reviews of RCTs (EAACI 2021)",
     ringkasan: "Reaksi alergi berat yang mengancam jiwa — membutuhkan penanganan segera dengan epinefrin.",
     algoritma: [
       { kondisi: "Gejala anafilaksis teridentifikasi", tindakan: "Berikan epinefrin IM 0.3-0.5mg di paha anterolateral" },
@@ -154,6 +168,8 @@ export const materiList = [
     icon: "😣",
     validasi: "dr. Maya Sari, M.Kep",
     sumber: ["WHO Pain Ladder", "SDKI 2017"],
+    evidenceLevel: "Level Ib",
+    evidenceDesc: "Clinical Practice Guideline based on RCT Evidence (WHO Pain Ladder)",
     ringkasan: "Pendekatan sistematis dalam menilai dan mengelola nyeri pasien menggunakan WHO pain ladder.",
     algoritma: [
       { kondisi: "Nyeri ringan (skala 1-3)", tindakan: "Non-opioid: Parasetamol atau NSAID + teknik non-farmako" },
@@ -161,7 +177,7 @@ export const materiList = [
       { kondisi: "Nyeri berat (skala 7-10)", tindakan: "Opioid kuat: Morfin atau Fentanyl + monitoring ketat" }
     ],
     poinPenting: [
-      "Assessment nyeri menggunakan skala NRS atau Wong-Baker FACES",
+      "Assessment nyeri menggunakan skala NRS or Wong-Baker FACES",
       "Evaluasi ulang 30 menit setelah intervensi farmakologis",
       "Teknik non-farmako: distraksi, relaksasi napas dalam, kompres",
       "Dokumentasikan respons pasien terhadap intervensi nyeri"
@@ -175,6 +191,8 @@ export const materiList = [
     icon: "🦶",
     validasi: "Ns. Dewi Rahayu, M.Kep",
     sumber: ["IWGDF Guidelines 2023", "Pedoman Perawatan Luka Indonesia"],
+    evidenceLevel: "Level IIa",
+    evidenceDesc: "Well-designed Systematic Review of Cohort Studies (IWGDF 2023)",
     ringkasan: "Perawatan luka kaki diabetik memerlukan pendekatan multidisiplin dan assessment komprehensif.",
     algoritma: [
       { kondisi: "Luka grade 1 (superfisial)", tindakan: "Debridement ringan, balut moist wound healing" },
@@ -196,6 +214,8 @@ export const materiList = [
     icon: "🦠",
     validasi: "dr. Rini Kartika, Sp.PD",
     sumber: ["WHO Hand Hygiene Guidelines", "PPI KEMENKES 2022"],
+    evidenceLevel: "Level Ia",
+    evidenceDesc: "Systematic Reviews of Controlled Trials and CDC Guidelines (WHO Hand Hygiene)",
     ringkasan: "Infeksi terkait pelayanan kesehatan (HAIs) dapat dicegah melalui penerapan PPI yang konsisten.",
     algoritma: [
       { kondisi: "Sebelum kontak pasien", tindakan: "Cuci tangan dengan sabun/handrub — 5 moments hand hygiene" },
@@ -217,6 +237,8 @@ export const materiList = [
     icon: "👶",
     validasi: "dr. Budi Santoso, Sp.A",
     sumber: ["NRP Guidelines 2020", "IDAI Panduan 2023"],
+    evidenceLevel: "Level Ia",
+    evidenceDesc: "Clinical Practice Guideline based on multi-center RCTs (NRP 2020)",
     ringkasan: "Algoritma resusitasi pada bayi baru lahir yang tidak bernapas atau bernapas inadekuat.",
     algoritma: [
       { kondisi: "Bayi lahir tidak menangis/bernapas", tindakan: "Keringkan, stimulasi, bersihkan jalan napas" },

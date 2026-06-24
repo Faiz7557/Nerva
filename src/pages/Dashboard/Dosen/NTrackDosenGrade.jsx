@@ -1,10 +1,14 @@
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { HiArrowLeft, HiAcademicCap, HiChevronDown, HiChevronUp } from 'react-icons/hi';
+import { HiArrowLeft, HiAcademicCap, HiChevronDown, HiChevronUp, HiDownload } from 'react-icons/hi';
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend, ResponsiveContainer } from 'recharts';
 import { dataMahasiswaDosen } from '../../../data/mockPerforma';
 import { competencyAreas, benchmarks } from '../../../data/mockAssessment';
 import { useState } from 'react';
+import { useGradeStore } from '../../../store/gradeStore';
+import { useAuthStore } from '../../../store/authStore';
+import { exportRekapKelulusanPDF } from '../../../utils/exportPDF';
+import toast from 'react-hot-toast';
 
 // Mock competency data per student
 const generateStudentCompetency = (akurasi) => {
@@ -17,11 +21,30 @@ const generateStudentCompetency = (akurasi) => {
 
 const NTrackDosenGrade = () => {
   const navigate = useNavigate();
+  const { user } = useAuthStore();
   const [sortBy, setSortBy] = useState('avgScore');
   const [sortDir, setSortDir] = useState('desc');
 
+  const gradeStore = useGradeStore();
+  const competencyScores = gradeStore?.competencyScores || {};
+  const certificateEligible = gradeStore?.certificateEligible || false;
+
   // Generate mock competency data for each student
   const students = dataMahasiswaDosen.map(m => {
+    if (m.id === 'm001') {
+      const competency = {
+        clinicalReasoning: competencyScores.clinicalReasoning || 0,
+        emergencyDecision: competencyScores.emergencyDecision || 0,
+        patientSafety: competencyScores.patientSafety || 0,
+        communication: competencyScores.communication || 0,
+        proceduralSkills: competencyScores.proceduralSkills || 0,
+        digitalLiteracy: competencyScores.digitalLiteracy || 0,
+        ethics: competencyScores.ethics || 0,
+      };
+      const avgScore = Math.round(Object.values(competency).reduce((s, v) => s + v, 0) / 7);
+      const eligible = certificateEligible;
+      return { ...m, competency, avgScore, eligible };
+    }
     const competency = generateStudentCompetency(m.akurasi);
     const avgScore = Math.round(Object.values(competency).reduce((s, v) => s + v, 0) / 7);
     const eligible = Object.values(competency).every(s => s >= 70);
@@ -55,9 +78,20 @@ const NTrackDosenGrade = () => {
 
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
-      <button onClick={() => navigate('/dosen/home')} className="flex items-center gap-2 text-nerva-darkgray hover:text-white text-sm">
-        <HiArrowLeft /> Kembali
-      </button>
+      <div className="flex items-center justify-between">
+        <button onClick={() => navigate('/dosen/home')} className="flex items-center gap-2 text-nerva-darkgray hover:text-white text-sm">
+          <HiArrowLeft /> Kembali
+        </button>
+        <button 
+          onClick={() => {
+            exportRekapKelulusanPDF(user?.nama || 'Dosen', students);
+            toast.success('Rekap kelulusan berhasil diexport!');
+          }} 
+          className="btn-primary flex items-center gap-2 text-xs font-semibold py-2 px-4"
+        >
+          <HiDownload /> Export Kelulusan
+        </button>
+      </div>
 
       <div>
         <h1 className="section-title flex items-center gap-2">

@@ -78,7 +78,7 @@ const simulasiData = {
 // MAIN COMPONENT
 // ==========================================
 
-const NSmartSimulasi = () => {
+const NLabsSimulationDetail = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   const simData = simulasiData[id];
@@ -88,16 +88,16 @@ const NSmartSimulasi = () => {
       <div className="text-center py-20">
         <p className="text-5xl mb-4">⚡</p>
         <p className="text-nerva-darkgray text-lg">Simulasi tidak ditemukan</p>
-        <button onClick={() => navigate('/dashboard/nsmart')} className="btn-primary mt-4">Kembali ke N-Smart</button>
+        <button onClick={() => navigate('/dashboard/nlabs?tab=simulation')} className="btn-primary mt-4">Kembali ke N-Labs</button>
       </div>
     );
   }
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <button onClick={() => navigate('/dashboard/nsmart')}
+      <button onClick={() => navigate('/dashboard/nlabs?tab=simulation')}
         className="flex items-center gap-2 text-nerva-darkgray hover:text-nerva-royal transition-colors font-medium">
-        <HiArrowLeft /> Kembali ke N-Smart
+        <HiArrowLeft /> Kembali ke N-Labs
       </button>
 
       {simData.svgType === 'arm' ? (
@@ -224,17 +224,17 @@ const InjeksiIMSimulasi = ({ data, navigate }) => {
           const benarCount = attempts.filter(a => a.benar).length;
           const skor = Math.round((benarCount / Math.max(totalAreas, 1)) * 100);
           const xpEarned = Math.round(30 * (skor / 100));
-          addXP(xpEarned, `N-Smart: ${data.judul}`);
+          addXP(xpEarned, `N-Labs: ${data.judul}`);
           updateStat('totalSesi', (v) => v + 1);
           if (skor > 0) updateStat('bestNSmart', (v) => Math.max(v, skor));
           if (skor === 100) updateStat('hasPerfect', true);
           const newBadges = checkBadges();
           if (newBadges.length > 0) {
             confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-            addNotification({ tipe: 'badge', icon: '🏅', judul: 'Badge Baru!', pesan: 'Kamu mendapatkan badge baru dari N-Smart!' });
+            addNotification({ tipe: 'badge', icon: '🏅', judul: 'Badge Baru!', pesan: 'Kamu mendapatkan badge baru dari N-Labs!' });
           }
           toast.success(`+${xpEarned} XP diperoleh!`, { icon: '⚡' });
-          navigate('/dashboard/nsmart');
+          navigate('/dashboard/nlabs?tab=simulation');
         }} className="btn-primary">✅ Selesai</button>
       </div>
     </>
@@ -343,8 +343,8 @@ const InfusIVSimulasi = ({ data, navigate }) => {
 
         <div className="flex gap-4">
           <button onClick={reset} className="btn-secondary">🔄 Coba Lagi</button>
-          <button onClick={() => navigate('/dashboard/nsmart')} className="btn-primary">✅ Kembali ke N-Smart</button>
-          <button onClick={() => navigate('/dashboard/nsense')} className="btn-teal">🧠 Lihat Feedback</button>
+          <button onClick={() => navigate('/dashboard/nlabs?tab=simulation')} className="btn-primary">✅ Kembali ke N-Labs</button>
+          <button onClick={() => navigate('/dashboard/nsmart/feedback')} className="btn-teal">🧠 Lihat Feedback</button>
         </div>
       </>
     );
@@ -477,4 +477,4 @@ const InfusIVSimulasi = ({ data, navigate }) => {
   );
 };
 
-export default NSmartSimulasi;
+export default NLabsSimulationDetail;

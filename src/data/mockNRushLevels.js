@@ -226,6 +226,22 @@ const levels = [
           dokter: { benar: false, feedback: '⚠️ Kasus ringan, dokter fokus ke pasien kritis dulu.' },
         },
       },
+      {
+        id: 'L3P5', nama: 'Tn. Rudi', usia: 50, gender: 'L',
+        kondisi: 'Henti napas + nadi karotis tidak teraba post trauma kepala berat',
+        prioritas: 'hitam',
+        vitalSigns: { hr: 0, spo2: 0, systolic: 0, diastolic: 0, rr: 0, temp: 35.5, gcs: 3 },
+        criticalThresholds: { spo2: 1, hr: 1 },
+        tindakanBenar: ['monitor', 'dokter'],
+        healthTimer: 300, maxTimer: 300,
+        feedbackMap: {
+          dokter: { benar: true, feedback: '✅ Tepat! Laporkan ke dokter/tim jenazah bahwa pasien sudah meninggal.' },
+          monitor: { benar: true, feedback: '✅ Benar! Konfirmasi asistol/kematian via monitor EKG flatline.' },
+          O2: { benar: false, feedback: '⚠️ Oksigen tidak berguna untuk pasien henti napas & henti jantung yang sudah meninggal.' },
+          IV: { benar: false, feedback: '⚠️ Resusitasi cairan tidak berguna pada kematian klinis terkonfirmasi.' },
+          cpr: { benar: false, feedback: '⚠️ Pada bencana massal (Mass Casualty), pasien hitam tidak dilakukan CPR agar resources fokus menyelamatkan pasien merah/kuning.' }
+        }
+      }
     ],
     resources: { O2: 4, IV: 5, obat: 8, AED: 1 },
   },

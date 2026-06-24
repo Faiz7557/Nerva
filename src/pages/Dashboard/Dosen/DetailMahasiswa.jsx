@@ -1,14 +1,64 @@
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { dataMahasiswaDosen } from '../../../data/mockPerforma';
+import { useProgressStore } from '../../../store/progressStore';
+import { useGradeStore } from '../../../store/gradeStore';
+import { exportPerformaPDF } from '../../../utils/exportPDF';
 import { motion } from 'framer-motion';
 import { HiArrowLeft, HiTrendingUp, HiTrendingDown, HiMinus, HiMail } from 'react-icons/hi';
 import ProgressBar from '../../../components/shared/ProgressBar';
 import Badge from '../../../components/shared/Badge';
+import toast from 'react-hot-toast';
+import CertificateModal from '../../../components/shared/CertificateModal';
 
 const DetailMahasiswa = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const mhs = dataMahasiswaDosen.find(m => m.id === id);
+  const [isCertOpen, setIsCertOpen] = useState(false);
+
+  const progressStore = useProgressStore();
+  const gradeStore = useGradeStore();
+  const competencyScores = gradeStore?.competencyScores || {};
+
+  let mhs = dataMahasiswaDosen.find(m => m.id === id);
+
+  if (mhs && mhs.id === 'm001') {
+    const liveAkurasi = competencyScores.proceduralSkills || 0;
+    const liveSafety = competencyScores.patientSafety || 0;
+    const status = (liveAkurasi < 60 || liveSafety < 60) ? 'perlu_perhatian' : 'aktif';
+    
+    // Map progressFitur to the shape used in DetailMahasiswa
+    const progressFitur = progressStore?.progressFitur || {};
+    const progressFiturMapped = [
+      { nama: "N-DC", progress: progressFitur.ndc || 0, selesai: (progressFitur.ndc || 0) >= 100 ? 4 : 2, total: 4 },
+      { nama: "N-Labs", progress: progressFitur.nlabs || 0, selesai: Math.round((progressFitur.nlabs || 0) / 6.25), total: 16 },
+      { nama: "N-Sync", progress: progressFitur.nsync || 0, selesai: (progressFitur.nsync || 0) > 0 ? 2 : 1, total: 2 },
+      { nama: "N-Smart", progress: progressFitur.nsmart || 0, selesai: (progressFitur.nsmart || 0) > 0 ? 3 : 1, total: 3 },
+      { nama: "N-Rush", progress: progressFitur.nrush || 0, selesai: (progressFitur.nrush || 0) > 0 ? 3 : 0, total: 3 },
+    ];
+
+    mhs = {
+      ...mhs,
+      akurasi: liveAkurasi,
+      patientSafety: liveSafety,
+      status,
+      radar: {
+        akurasi: liveAkurasi,
+        kecepatan: competencyScores.emergencyDecision || 0,
+        patientSafety: liveSafety,
+        clinicalReasoning: competencyScores.clinicalReasoning || 0,
+        komunikasi: competencyScores.communication || 0,
+      },
+      progressFitur: progressFiturMapped,
+      riwayatSesi: progressStore.sessionHistory
+    };
+  }
+
+  const isEligible = mhs?.id === 'm001'
+    ? gradeStore.certificateEligible
+    : mhs
+      ? Object.values(mhs.radar).every(s => s >= 70)
+      : false;
 
   if (!mhs) {
     return (
@@ -205,14 +255,42 @@ const DetailMahasiswa = () => {
 
       {/* Actions */}
       <div className="flex flex-wrap gap-4">
-        <button className="btn-primary flex items-center gap-2">
+        <button onClick={() => toast.success(`Pesan berhasil dikirim ke ${mhs.nama}!`)} className="btn-primary flex items-center gap-2">
           <HiMail /> Kirim Pesan
         </button>
-        <button className="btn-secondary">📊 Export Laporan</button>
+        <button 
+          onClick={() => {
+            const userObj = { nama: mhs.nama, nim: mhs.nim, institusi: mhs.institusi };
+            exportPerformaPDF(userObj, mhs);
+            toast.success(`Laporan ${mhs.nama} berhasil di-export!`);
+          }} 
+          className="btn-secondary flex items-center gap-2"
+        >
+          📊 Export Laporan
+        </button>
+        {isEligible && (
+          <button onClick={() => setIsCertOpen(true)} className="btn-teal flex items-center gap-1.5">
+            🏅 Lihat Sertifikat & Blockchain
+          </button>
+        )}
         <button onClick={() => navigate('/dosen/ntrack')} className="btn-teal">
           ← Kembali ke Daftar
         </button>
       </div>
+
+      {/* Certificate Modal */}
+      {mhs && (
+        <CertificateModal
+          isOpen={isCertOpen}
+          onClose={() => setIsCertOpen(false)}
+          studentData={mhs}
+          avgScore={
+            mhs.id === 'm001'
+              ? Math.round(Object.values(gradeStore?.competencyScores || {}).reduce((s, v) => s + v, 0) / 7)
+              : Math.round(Object.values(mhs.radar).reduce((s, v) => s + v, 0) / 5)
+          }
+        />
+      )}
     </div>
   );
 };

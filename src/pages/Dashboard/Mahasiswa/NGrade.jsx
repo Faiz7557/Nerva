@@ -1,15 +1,20 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { HiAcademicCap, HiChartBar, HiClipboardCheck, HiTrendingUp } from 'react-icons/hi';
 import { RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar, Legend, ResponsiveContainer } from 'recharts';
 import { useGradeStore } from '../../../store/gradeStore';
+import { useAuthStore } from '../../../store/authStore';
 import { competencyAreas, benchmarks } from '../../../data/mockAssessment';
+import CertificateModal from '../../../components/shared/CertificateModal';
 
 const NGrade = () => {
   const navigate = useNavigate();
-  const { competencyScores, assessmentHistory, certificateEligible } = useGradeStore();
+  const { user } = useAuthStore();
+  const { competencyScores = {}, assessmentHistory = [], certificateEligible = false } = useGradeStore() || {};
+  const [isCertOpen, setIsCertOpen] = useState(false);
 
-  const avgScore = Math.round(Object.values(competencyScores).reduce((s, v) => s + v, 0) / 7);
+  const avgScore = Math.round(Object.values(competencyScores || {}).reduce((s, v) => s + v, 0) / 7);
   const lastAssessment = assessmentHistory[assessmentHistory.length - 1];
 
   // Radar chart data
@@ -74,14 +79,14 @@ const NGrade = () => {
             <div>
               <h3 className="text-white font-bold">Sertifikat Kompetensi</h3>
               <p className={`text-xs ${certificateEligible ? 'text-green-400' : 'text-nerva-darkgray'}`}>
-                {certificateEligible ? '✅ Eligible — Semua area ≥ 70' : `⏳ ${Object.values(competencyScores).filter(s => s >= 70).length}/7 area tercapai`}
+                {certificateEligible ? '✅ Eligible — Semua area ≥ 70' : `⏳ ${Object.values(competencyScores || {}).filter(s => s >= 70).length}/7 area tercapai`}
               </p>
             </div>
           </div>
           {!certificateEligible && (
-            <div className="w-full bg-nerva-blue/20 rounded-full h-2 mt-3">
-              <div className="h-2 rounded-full bg-gradient-to-r from-nerva-teal to-nerva-cyan transition-all"
-                style={{ width: `${(Object.values(competencyScores).filter(s => s >= 70).length / 7) * 100}%` }} />
+            <div className="w-full bg-gray-200 dark:bg-gray-800 rounded-full h-1.5 mt-3 overflow-hidden">
+              <div className="bg-nerva-teal h-1.5 rounded-full transition-all duration-500"
+                style={{ width: `${(Object.values(competencyScores || {}).filter(s => s >= 70).length / 7) * 100}%` }} />
             </div>
           )}
         </div>
@@ -183,11 +188,19 @@ const NGrade = () => {
           📝 Mulai Assessment
         </button>
         {certificateEligible && (
-          <button className="flex-1 btn-teal py-3 text-sm font-semibold">
+          <button onClick={() => setIsCertOpen(true)} className="flex-1 btn-teal py-3 text-sm font-semibold">
             🏅 Lihat Sertifikat
           </button>
         )}
       </div>
+
+      {/* Certificate Modal */}
+      <CertificateModal
+        isOpen={isCertOpen}
+        onClose={() => setIsCertOpen(false)}
+        studentData={user}
+        avgScore={avgScore}
+      />
     </motion.div>
   );
 };

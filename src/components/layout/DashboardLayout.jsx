@@ -28,8 +28,8 @@ const DashboardLayout = () => {
     : [
         { to: '/dashboard/home', icon: HiHome, label: 'Home' },
         { to: '/dashboard/nlabs', icon: HiBeaker, label: 'Labs' },
-        { to: '/dashboard/ncase', icon: HiClipboardList, label: 'Case' },
         { to: '/dashboard/nrush', icon: HiFire, label: 'Rush' },
+        { to: '/dashboard/nsmart', icon: HiLightningBolt, label: 'Smart' },
         { to: '/dashboard/ntrack', icon: HiChartBar, label: 'Track' },
       ];
 

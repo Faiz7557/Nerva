@@ -11,13 +11,13 @@ import { competencyAreas, benchmarks } from '../../../data/mockAssessment';
 
 const NGradeHasil = () => {
   const navigate = useNavigate();
-  const { competencyScores, getLatestResult } = useGradeStore();
-  const { addXP, checkBadges } = useGamificationStore();
+  const { competencyScores = {}, getLatestResult } = useGradeStore() || {};
+  const { addXP, checkBadges } = useGamificationStore() || {};
   const [xpAwarded, setXpAwarded] = useState(false);
-  const result = getLatestResult();
+  const result = getLatestResult ? getLatestResult() : null;
 
-  const avgScore = result ? result.skorTotal : Math.round(Object.values(competencyScores).reduce((s, v) => s + v, 0) / 7);
-  const scores = result ? result.skorPerArea : competencyScores;
+  const avgScore = result ? result.skorTotal : Math.round(Object.values(competencyScores || {}).reduce((s, v) => s + v, 0) / 7);
+  const scores = result ? result.skorPerArea : (competencyScores || {});
 
   // Award XP
   useEffect(() => {

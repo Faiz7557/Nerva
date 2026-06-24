@@ -19,7 +19,7 @@ const AuthLayout = () => {
           
           <h1 className="text-white text-4xl font-bold mb-3">NERVA</h1>
           <p className="text-nerva-teal text-lg font-medium mb-2">
-            Nursing Emergency & Reasoning Virtual Academy
+            Nursing Education & Responsive Virtual Application
           </p>
           <p className="text-nerva-darkgray text-sm max-w-sm mx-auto">
             Platform pembelajaran klinis terintegrasi untuk mahasiswa keperawatan Indonesia

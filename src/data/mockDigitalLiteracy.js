@@ -337,6 +337,128 @@ const modules = [
       },
     ],
   },
+  {
+    id: 'dc-05',
+    title: 'Evidence-Based Practice (EBP)',
+    icon: '📊',
+    color: 'from-cyan-500 to-teal-500',
+    description: 'Metodologi pencarian, telaah kritis, dan penerapan hasil penelitian ilmiah terbaru dalam asuhan keperawatan.',
+    estimatedTime: 15,
+    sections: [
+      {
+        id: 's1', title: 'Pengantar Evidence-Based Practice',
+        content: 'Evidence-Based Practice (EBP) adalah pendekatan berbasis bukti ilmiah untuk mengambil keputusan klinis guna memberikan asuhan keperawatan terbaik. EBP memadukan tiga komponen utama: (1) bukti ilmiah eksternal terbaik (hasil riset), (2) keahlian klinis perawat, dan (3) nilai serta preferensi pasien.\n\nPenerapan EBP di rumah sakit terbukti meningkatkan patient safety, mempersingkat masa rawat inap (Length of Stay), dan mengoptimalkan biaya perawatan.',
+        keyPoints: ['EBP memadukan riset, keahlian klinis, dan nilai pasien', 'Meningkatkan patient safety secara signifikan', 'Menjadi standar akreditasi rumah sakit modern'],
+        tips: ['Selalu tanyakan "Apakah tindakan ini memiliki landasan ilmiah terbaru?" saat melakukan asuhan']
+      },
+      {
+        id: 's2', title: 'Metode Pencarian Jurnal (PICO/PIO)',
+        content: 'Langkah pertama EBP adalah memformulasikan pertanyaan klinis menggunakan metode PICO:\n- **P**atient / Population: Karakteristik pasien/kasus.\n- **I**ntervention: Tindakan atau terapi yang diuji.\n- **C**omparison: Tindakan alternatif atau standar saat ini.\n- **O**utcome: Hasil yang ingin dicapai.\n\nContoh: "Apakah posisi semi-fowler (I) dibandingkan posisi fowler (C) lebih efektif meningkatkan saturasi oksigen (O) pada pasien asma dewasa (P)?"\n\nSetelah memformulasikan PICO, gunakan database ilmiah seperti PubMed, ScienceDirect, atau Google Scholar dengan boolean operators (AND, OR, NOT) untuk mencari artikel relevan.',
+        keyPoints: ['PICO mempermudah pencarian artikel ilmiah', 'Gunakan boolean operators untuk pencarian presisi', 'Pilih artikel dengan publikasi maksimal 5 tahun terakhir'],
+        tips: ['Gunakan fitur "Advanced Search" di PubMed untuk memfilter artikel gratis full-text']
+      }
+    ],
+    quiz: [
+      {
+        id: 'q1', scenario: 'Seorang pasien bertanya mengapa posisinya diatur miring kanan setelah operasi, padahal di internet dia membaca posisi telentang adalah yang terbaik.',
+        question: 'Bagaimana perawat merespons menggunakan prinsip EBP?',
+        options: [
+          { id: 'a', text: 'Mengatakan bahwa aturan RS mengharuskan miring kanan.' },
+          { id: 'b', text: 'Menjelaskan bukti ilmiah terbaru bahwa posisi miring kanan mempercepat pengosongan lambung dan mencegah aspirasi pasca anestesi.' },
+          { id: 'c', text: 'Meminta pasien mengikuti saran internet jika dia mau.' },
+          { id: 'd', text: 'Menghubungi dokter untuk mengubah instruksi.' }
+        ],
+        correctAnswer: 'b', explanation: 'EBP mengharuskan perawat memberikan penjelasan berbasis bukti ilmiah terbaru dengan cara yang dapat dipahami pasien untuk mendukung kepatuhan terapi.', category: 'ebp'
+      }
+    ]
+  },
+  {
+    id: 'dc-06',
+    title: 'Electronic Medical Record (EMR)',
+    icon: '💻',
+    color: 'from-rose-500 to-red-500',
+    description: 'Pengenalan sistem dokumentasi rekam medis elektronik dan simulasi input asuhan keperawatan secara digital.',
+    estimatedTime: 10,
+    sections: [
+      {
+        id: 's1', title: 'Pengenalan Rekam Medis Elektronik (RME)',
+        content: 'Rekam Medis Elektronik (RME) atau Electronic Medical Record adalah versi digital dari rekam medis kertas pasien. RME menyimpan riwayat medis, diagnosis, obat, rencana perawatan, tanggal imunisasi, alergi, dan hasil laboratorium.\n\nSesuai Peraturan Menteri Kesehatan No. 24 Tahun 2022, seluruh fasilitas pelayanan kesehatan di Indonesia diwajibkan menyelenggarakan Rekam Medis Elektronik paling lambat Desember 2023. RME meminimalisir kesalahan tulisan tangan dan mempercepat akses data.',
+        keyPoints: ['RME diwajibkan oleh Kemenkes RI mulai akhir 2023', 'Meningkatkan akurasi dan keterbacaan catatan klinis', 'Mengurangi medication error akibat salah baca resep'],
+        tips: ['Pastikan selalu memeriksa double identity sebelum menginput data ke RME']
+      }
+    ],
+    quiz: [
+      {
+        id: 'q1', scenario: 'Saat mendokumentasikan asuhan keperawatan di RME, Anda menyadari salah mengklik nama pasien dan menginput data ke rekam medis pasien lain.',
+        question: 'Tindakan apa yang harus segera dilakukan?',
+        options: [
+          { id: 'a', text: 'Membiarkannya saja karena datanya mirip.' },
+          { id: 'b', text: 'Menghapus data tersebut secara manual dan menginput ulang di pasien yang benar, serta melaporkan insiden ke tim IT/Super admin RME untuk koreksi log.' },
+          { id: 'c', text: 'Mengcopy-paste data tersebut ke pasien yang benar tanpa menghapus kesalahan.' },
+          { id: 'd', text: 'Membuat akun baru untuk menutupi kesalahan.' }
+        ],
+        correctAnswer: 'b', explanation: 'Kesalahan input pada RME harus segera dikoreksi secara resmi melalui sistem audit log agar tidak memicu kesalahan klinis pada pasien lain.', category: 'emr'
+      }
+    ]
+  },
+  {
+    id: 'dc-07',
+    title: 'SIMRS (Sistem Informasi RS)',
+    icon: '🏥',
+    color: 'from-blue-600 to-indigo-600',
+    description: 'Pahami alur informasi klinis terintegrasi di rumah sakit, mulai dari admisi, asuhan, farmasi, hingga billing.',
+    estimatedTime: 12,
+    sections: [
+      {
+        id: 's1', title: 'Apa itu SIMRS?',
+        content: 'Sistem Informasi Manajemen Rumah Sakit (SIMRS) adalah sistem komputerisasi terintegrasi yang memproses dan mengintegrasikan seluruh alur layanan rumah sakit. Alur ini mencakup pendaftaran (admisi), pelayanan klinis (dokter & perawat), penunjang (laboratorium & radiologi), farmasi (apotek), hingga administrasi keuangan (billing).\n\nPerawat berinteraksi dengan SIMRS untuk melakukan order laboratorium, verifikasi resep obat dari farmasi, dan melihat tagihan pasien untuk kepulangan.',
+        keyPoints: ['SIMRS mengintegrasikan layanan medis dan administrasi', 'Mempersingkat waktu tunggu pasien di rumah sakit', 'Memfasilitasi kolaborasi interprofesional secara real-time'],
+        tips: ['Selalu konfirmasi status order laboratorium di SIMRS jika hasil belum keluar']
+      }
+    ],
+    quiz: [
+      {
+        id: 'q1', scenario: 'Dokter memberikan instruksi obat baru secara lisan saat visite, tetapi belum menginputkannya ke SIMRS.',
+        question: 'Sebagai perawat, apa tindakan yang paling tepat?',
+        options: [
+          { id: 'a', text: 'Langsung meminta obat ke farmasi secara manual.' },
+          { id: 'b', text: 'Meminta dokter untuk menginput instruksi ke SIMRS terlebih dahulu, atau menulis instruksi lisan di SIMRS dan meminta konfirmasi tertulis dokter (readback) sesuai SOP.' },
+          { id: 'c', text: 'Mengabaikan instruksi tersebut sampai dokter mengingatnya sendiri.' },
+          { id: 'd', text: 'Memberikan obat dari stok darurat ruangan.' }
+        ],
+        correctAnswer: 'b', explanation: 'Semua instruksi medis harus terdokumentasi secara elektronik di SIMRS sebelum dilaksanakan untuk menjaga keselamatan pasien (patient safety) dan akuntabilitas hukum.', category: 'simrs'
+      }
+    ]
+  },
+  {
+    id: 'dc-08',
+    title: 'Etika Digital Professionalism',
+    icon: '🌟',
+    color: 'from-amber-600 to-pink-500',
+    description: 'Etika keperawatan di dunia digital, komunikasi media sosial, dan menjaga reputasi profesional ners.',
+    estimatedTime: 10,
+    sections: [
+      {
+        id: 's1', title: 'Etika Digital & Media Sosial Perawat',
+        content: 'Sebagai tenaga kesehatan profesional, perawat terikat oleh kode etik baik di dunia nyata maupun dunia maya. Media sosial menawarkan sarana edukasi yang luas, tetapi juga menyimpan risiko pelanggaran privasi pasien.\n\nPrinsip utama digital professionalism:\n1. JANGAN pernah memposting foto pasien atau area klinis yang memperlihatkan identitas pasien.\n2. Jangan curhat mengenai kelelahan kerja atau perilaku pasien di media sosial.\n3. Berikan informasi edukasi yang akurat dan berbasis bukti ilmiah.\n4. Jaga batasan profesional (professional boundary) dengan pasien di media sosial.',
+        keyPoints: ['Professional boundary tetap berlaku di media sosial', 'Melindungi kerahasiaan pasien adalah harga mati', 'Jadikan media sosial wadah edukasi kesehatan positif'],
+        tips: ['Hindari berteman di media sosial pribadi dengan pasien yang sedang dirawat aktif']
+      }
+    ],
+    quiz: [
+      {
+        id: 'q1', scenario: 'Anda merasa sangat lelah setelah shift malam yang sibuk dan ingin memposting foto selfie di nurse station dengan caption curhat: "Pasien malam ini rewel banget, bikin pusing!". Di latar belakang tampak papan nama pasien.',
+        question: 'Bagaimana seharusnya Anda bersikap?',
+        options: [
+          { id: 'a', text: 'Mempostingnya karena itu hak pribadi untuk mengekspresikan diri.' },
+          { id: 'b', text: 'Mengurungkan niat tersebut karena melanggar etika profesional, mengekspos beban kerja RS, dan tidak sengaja memperlihatkan identitas pasien di latar belakang.' },
+          { id: 'c', text: 'Memposting dengan memburamkan (blur) nama pasien saja.' },
+          { id: 'd', text: 'Mengirimkan foto tersebut ke grup WhatsApp keluarga.' }
+        ],
+        correctAnswer: 'b', explanation: 'Memposting keluhan tentang pasien atau foto area klinis dengan identitas pasien (bahkan di latar belakang) melanggar kode etik kerahasiaan pasien dan merusak citra profesional keperawatan.', category: 'ethics'
+      }
+    ]
+  }
 ];
 
 export default modules;

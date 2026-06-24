@@ -14,12 +14,12 @@ const LEVELS = [
 // Badge definitions
 const BADGE_DEFS = [
   { id: 'first_session', nama: 'Pertama Kali', icon: '🥇', deskripsi: 'Selesaikan sesi pertama di NERVA', syarat: (s) => s.totalSesi >= 1 },
-  { id: 'bookworm', nama: 'Kutu Buku', icon: '📚', deskripsi: 'Baca 5 materi di N-Labs', syarat: (s) => s.materiDibaca >= 5 },
-  { id: 'skilled_hands', nama: 'Tangan Terampil', icon: '💉', deskripsi: 'Skor 80%+ di N-Smart', syarat: (s) => s.bestNSmart >= 80 },
-  { id: 'clinical_master', nama: 'Clinical Master', icon: '🏥', deskripsi: 'Skor 90%+ di N-Case', syarat: (s) => s.bestNCase >= 90 },
-  { id: 'emergency_hero', nama: 'Emergency Hero', icon: '🔥', deskripsi: 'Skor 80%+ di N-Rush', syarat: (s) => s.bestNRush >= 80 },
+  { id: 'bookworm', nama: 'Kutu Buku', icon: '📚', deskripsi: 'Baca 5 materi di N-LABS (Library)', syarat: (s) => s.materiDibaca >= 5 },
+  { id: 'skilled_hands', nama: 'Tangan Terampil', icon: '💉', deskripsi: 'Skor 80%+ di N-LABS (Simulasi)', syarat: (s) => s.bestNSmart >= 80 },
+  { id: 'clinical_master', nama: 'Clinical Master', icon: '🏥', deskripsi: 'Skor 90%+ di N-SMART (Kasus Klinis)', syarat: (s) => s.bestNCase >= 90 },
+  { id: 'emergency_hero', nama: 'Emergency Hero', icon: '🔥', deskripsi: 'Skor 80%+ di N-RUSH', syarat: (s) => s.bestNRush >= 80 },
   { id: 'perfect_score', nama: 'Perfect Score', icon: '🏆', deskripsi: 'Raih skor 100% di mana saja', syarat: (s) => s.hasPerfect },
-  { id: 'sop_master', nama: 'SOP Master', icon: '🗺️', deskripsi: 'Selesaikan 3 SOP di N-Path', syarat: (s) => s.sopSelesai >= 3 },
+  { id: 'sop_master', nama: 'SOP Master', icon: '🗺️', deskripsi: 'Selesaikan 3 SOP di N-LABS (Prosedur)', syarat: (s) => s.sopSelesai >= 3 },
   { id: 'consistent', nama: 'Konsisten', icon: '📈', deskripsi: 'Kumpulkan 500 XP', syarat: (s) => s.totalXP >= 500 },
   { id: 'dedication', nama: 'Dedikasi Tinggi', icon: '💎', deskripsi: 'Kumpulkan 1000 XP', syarat: (s) => s.totalXP >= 1000 },
 ];

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { kasusList } from '../../../data/mockKasus';
+import { useCaseStore } from '../../../store/caseStore';
 import { useProgressStore } from '../../../store/progressStore';
 import { useGamificationStore } from '../../../store/gamificationStore';
 import { useNotificationStore } from '../../../store/notificationStore';
@@ -10,10 +10,11 @@ import Badge from '../../../components/shared/Badge';
 import toast from 'react-hot-toast';
 import confetti from 'canvas-confetti';
 
-const NCaseAktif = () => {
+const NSmartAktif = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const kasus = kasusList.find(k => k.id === id);
+  const { cases, markCaseCompleted } = useCaseStore();
+  const kasus = cases.find(k => k.id === id);
   const { setLastCaseResult, setLastSessionData } = useProgressStore();
   const { addXP, updateStat, checkBadges } = useGamificationStore();
   const { addNotification } = useNotificationStore();
@@ -27,7 +28,7 @@ const NCaseAktif = () => {
       <div className="text-center py-20">
         <p className="text-5xl mb-4">🏥</p>
         <p className="text-nerva-darkgray text-lg">Kasus tidak ditemukan</p>
-        <button onClick={() => navigate('/dashboard/ncase')} className="btn-primary mt-4">Kembali ke N-Case</button>
+        <button onClick={() => navigate('/dashboard/nsmart')} className="btn-primary mt-4">Kembali ke N-Smart</button>
       </div>
     );
   }
@@ -62,7 +63,7 @@ const NCaseAktif = () => {
 
       setLastCaseResult({ answers: finalAnswers, kasus });
       setLastSessionData({
-        fitur: 'N-Case',
+        fitur: 'N-Smart',
         judul: kasus.judul,
         skor,
         benar,
@@ -71,9 +72,12 @@ const NCaseAktif = () => {
         waktu: new Date().toLocaleString('id-ID'),
       });
 
+      // Mark the case as completed in the store
+      markCaseCompleted(kasus.id);
+
       // Gamification: award XP
       const xpEarned = Math.round(25 * (skor / 100));
-      addXP(xpEarned, `N-Case: ${kasus.judul}`);
+      addXP(xpEarned, `N-Smart: ${kasus.judul}`);
       updateStat('totalSesi', (v) => v + 1);
       if (skor > 0) updateStat('bestNCase', (v) => Math.max(v, skor));
       if (skor === 100) updateStat('hasPerfect', true);
@@ -90,7 +94,7 @@ const NCaseAktif = () => {
 
       toast.success(`+${xpEarned} XP diperoleh!`, { icon: '⚡' });
 
-      navigate(`/dashboard/ncase/${kasus.id}/hasil`, { 
+      navigate(`/dashboard/nsmart/${kasus.id}/hasil`, { 
         state: { answers: finalAnswers, kasus } 
       });
     }
@@ -98,9 +102,9 @@ const NCaseAktif = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-6">
-      <button onClick={() => navigate('/dashboard/ncase')}
+      <button onClick={() => navigate('/dashboard/nsmart')}
         className="flex items-center gap-2 text-nerva-darkgray hover:text-nerva-royal transition-colors font-medium">
-        <HiArrowLeft /> Kembali ke N-Case
+        <HiArrowLeft /> Kembali ke N-Smart
       </button>
 
       {/* Header */}
@@ -218,4 +222,4 @@ const NCaseAktif = () => {
   );
 };
 
-export default NCaseAktif;
+export default NSmartAktif;

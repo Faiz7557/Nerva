@@ -20,16 +20,13 @@ const Sidebar = () => {
 
   const mahasiswaLinks = [
     { to: '/dashboard/home', label: 'Home', icon: HiHome, fitur: null },
-    { to: '/dashboard/nlabs', label: 'N-Labs', icon: HiBeaker, fitur: 'nlabs' },
-    { to: '/dashboard/npath', label: 'N-Path', icon: HiMap, fitur: 'npath' },
-    { to: '/dashboard/nsmart', label: 'N-Smart', icon: HiLightningBolt, fitur: 'nsmart' },
-    { to: '/dashboard/nsync', label: 'N-Sync', icon: HiLink, fitur: 'nsync' },
-    { to: '/dashboard/ncase', label: 'N-Case', icon: HiClipboardList, fitur: 'ncase' },
-    { to: '/dashboard/nrush', label: 'N-Rush', icon: HiFire, fitur: 'nrush' },
-    { to: '/dashboard/ngrade', label: 'N-Grade', icon: HiAcademicCap, fitur: null },
     { to: '/dashboard/ndc', label: 'N-DC', icon: HiLightBulb, fitur: null },
-    { to: '/dashboard/nsense', label: 'N-Sense', icon: HiSparkles, fitur: 'nsense' },
+    { to: '/dashboard/nlabs', label: 'N-Labs', icon: HiBeaker, fitur: 'nlabs' },
+    { to: '/dashboard/nsync', label: 'N-Sync', icon: HiLink, fitur: 'nsync' },
+    { to: '/dashboard/nrush', label: 'N-Rush', icon: HiFire, fitur: 'nrush' },
+    { to: '/dashboard/nsmart', label: 'N-Smart', icon: HiClipboardList, fitur: 'nsmart' },
     { to: '/dashboard/ntrack', label: 'N-Track', icon: HiChartBar, fitur: 'ntrack' },
+    { to: '/dashboard/ngrade', label: 'N-Grade', icon: HiAcademicCap, fitur: null },
     { to: '/dashboard/profil', label: 'Profil', icon: HiUser, fitur: null },
   ];
 
@@ -61,7 +58,7 @@ const Sidebar = () => {
           </div>
           <div>
             <h1 className="text-white font-bold text-xl tracking-wide">NERVA</h1>
-            <p className="text-nerva-darkgray text-xs">Virtual Academy</p>
+            <p className="text-nerva-darkgray text-xs">Virtual Application</p>
           </div>
         </div>
 
