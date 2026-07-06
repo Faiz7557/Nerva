@@ -185,7 +185,7 @@ const NSyncSimulasi = () => {
       .then(res => setAiDebrief(res))
       .catch(err => {
         console.error('[NERVA AI] Sync feedback failed:', err);
-        setAiDebrief(`**📊 RINGKASAN PERFORMA**\nSkenario kolaboratif ${scenario.title} diselesaikan dengan skor ${finalScore}%. Koordinasi dan pengambilan keputusan dalam peran ${role.nama} berjalan secara fungsional.\n\n**✅ KEKUATAN**\n- Pemahaman yang baik mengenai tanggung jawab dan alur penanganan.\n- Kesesuaian komunikasi tim interdisipliner.\n\n**⚠️ AREA PENINGKATAN**\n- Perlu meningkatkan ketepatan pada langkah-langkah pengambilan keputusan kritis.\n- Hindari penundaan kompresi dada atau pemberian antibiotik empiris.\n\n**💡 REKOMENDASI**\n- Pelajari kembali panduan resusitasi jantung paru dan bundle sepsis di Smart Clinical Library.\n- Coba peran anggota tim lainnya untuk memahami koordinasi tim secara keseluruhan.`);
+        setAiDebrief(`**📊 RINGKASAN PERFORMA**\nSkenario kolaboratif ${scenario.title} diselesaikan dengan skor ${finalScore}%. Koordinasi dan pengambilan keputusan dalam peran ${role.nama} berjalan secara fungsional.\n\n**✅ KEKUATAN**\n- Pemahaman yang baik mengenai tanggung jawab dan alur penanganan.\n- Kesesuaian komunikasi tim interdisipliner.\n\n**⚠️ AREA PENINGKATAN**\n- Perlu meningkatkan ketepatan pada langkah-langkah pengambilan keputusan kritis.\n- Hindari penundaan kompresi dada atau pemberian antibiotik empiris.\n\n**💡 REKOMENDASI**\n- Pelajari kembali panduan resusitasi jantung paru dan bundle sepsis di N-Labs Library.\n- Coba peran anggota tim lainnya untuk memahami koordinasi tim secara keseluruhan.`);
       })
       .finally(() => setLoadingDebrief(false));
 

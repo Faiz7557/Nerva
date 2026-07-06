@@ -7,7 +7,7 @@ import { getAIConfig } from '../../services/aiService';
 
 const pageTitles = {
   '/dashboard/home': 'Dashboard',
-  '/dashboard/nlabs/library': 'N-LABS — Smart Clinical Library',
+  '/dashboard/nlabs/library': 'N-LABS — N-Labs Library',
   '/dashboard/nlabs/procedure': 'N-LABS — Interactive Clinical Procedure Guide',
   '/dashboard/nlabs/simulation': 'N-LABS — Adaptive Virtual Skill Simulation',
   '/dashboard/nlabs': 'N-LABS — Integrated Simulation Learning',

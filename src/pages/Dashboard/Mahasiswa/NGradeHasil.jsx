@@ -168,11 +168,11 @@ const NGradeHasil = () => {
                   <p className="text-nerva-darkgray text-[10px] mt-0.5">
                     {area.id === 'communication' && 'Latih komunikasi SBAR di fitur N-Rush dan N-Sync. Pelajari materi komunikasi terapeutik di N-Labs.'}
                     {area.id === 'digitalLiteracy' && 'Selesaikan modul literasi digital di N-DC. Fokus pada validasi informasi medis dan keamanan data.'}
-                    {area.id === 'emergencyDecision' && 'Ulangi simulasi N-Rush untuk meningkatkan kecepatan pengambilan keputusan. Review kasus emergensi di N-Case.'}
-                    {area.id === 'clinicalReasoning' && 'Kerjakan lebih banyak kasus klinis di N-Case. Pelajari algoritma klinis di N-Labs.'}
-                    {area.id === 'patientSafety' && 'Review SOP patient safety di N-Path. Latih prinsip 5 Benar Obat di simulasi N-Rush.'}
-                    {area.id === 'proceduralSkills' && 'Latih prosedur klinis di N-Smart dan N-Path. Ulangi SOP step-by-step.'}
-                    {area.id === 'ethics' && 'Pelajari kasus etika klinis di N-Labs. Diskusikan dilema etis melalui skenario N-Case.'}
+                    {area.id === 'emergencyDecision' && 'Ulangi simulasi N-Rush untuk meningkatkan kecepatan pengambilan keputusan. Review kasus emergensi di N-Smart.'}
+                    {area.id === 'clinicalReasoning' && 'Kerjakan lebih banyak kasus klinis di N-Smart. Pelajari algoritma klinis di N-Labs.'}
+                    {area.id === 'patientSafety' && 'Review SOP patient safety di N-Labs. Latih prinsip 5 Benar Obat di simulasi N-Rush.'}
+                    {area.id === 'proceduralSkills' && 'Latih prosedur klinis di N-Smart dan N-Labs. Ulangi SOP step-by-step.'}
+                    {area.id === 'ethics' && 'Pelajari kasus etika klinis di N-Labs. Diskusikan dilema etis melalui skenario N-Smart.'}
                   </p>
                 </div>
               </div>

@@ -1,0 +1,129 @@
+================================================================================
+          PANDUAN INSTALASI LENGKAP NERVA - DARI AWAL HINGGA AKHIR
+================================================================================
+
+NERVA: Aplikasi AI-Nursing Simulation Terintegrasi Immersive Reality melalui
+N-RUSH Emergency Case dan Literasi Digital untuk Penguatan Kompetensi Klinis
+Calon Perawat.
+
+Panduan ini menjelaskan langkah-langkah untuk memasang (install) dan menjalankan
+prototipe aplikasi NERVA (Frontend React + Vite dan Backend Node.js + SQLite) di
+lingkungan lokal komputer Anda.
+
+--------------------------------------------------------------------------------
+1. PRASYARAT SISTEM (PREREQUISITES)
+--------------------------------------------------------------------------------
+Sebelum memulai instalasi, pastikan sistem Anda sudah terpasang:
+- Node.js : Versi LTS stabil (minimal v18.0.0 atau v20.x ke atas)
+  Unduh di: https://nodejs.org/
+- npm     : Pengelola paket Node (secara otomatis terpasang bersama Node.js)
+- Browser : Google Chrome, Microsoft Edge, Mozilla Firefox, atau yang terbaru
+- Koneksi Internet aktif untuk memasang package dan mengakses API Google Gemini
+- API Key Google Gemini (opsional tetapi sangat direkomendasikan untuk simulasi AI)
+  Dapatkan gratis di: https://aistudio.google.com/app/apikey
+
+--------------------------------------------------------------------------------
+2. LANGKAH-LANGKAH INSTALASI
+--------------------------------------------------------------------------------
+
+LANGKAH 2.1: Menyiapkan File Proyek
+- Ekstrak file zip/rar proyek NERVA ke folder di komputer Anda, atau clone jika
+  menggunakan Git.
+- Buka terminal (Command Prompt, PowerShell, atau Terminal VS Code) dan pastikan
+  Anda berada di direktori utama proyek 'nerva'.
+
+LANGKAH 2.2: Instalasi Dependensi Frontend
+- Di terminal utama (direktori root/utama proyek 'nerva'), jalankan perintah:
+    npm install
+- Perintah ini akan mengunduh dan memasang semua pustaka frontend yang terdaftar
+  di package.json (seperti React, Vite, TailwindCSS, Zustand, Framer Motion, dll).
+
+LANGKAH 2.3: Konfigurasi Environment Variables (.env)
+- Di dalam folder utama proyek, temukan file bernama `.env.example`.
+- Salin (copy) dan ganti nama file tersebut menjadi `.env`.
+- Buka file `.env` yang baru dibuat dengan editor teks, lalu isi API Key Google Gemini Anda:
+    VITE_GEMINI_API_KEY=isi_dengan_api_key_gemini_anda
+  (Catatan: Jika Anda tidak memiliki API Key saat ini, Anda tetap bisa menjalankan
+   aplikasi dengan fallback data lokal atau mengonfigurasinya nanti langsung dari
+   dalam menu Pengaturan AI aplikasi).
+
+LANGKAH 2.4: Instalasi Dependensi Backend (Server)
+- Pindah ke folder server dengan menjalankan perintah berikut di terminal:
+    cd server
+- Pasang semua dependensi backend (Express, SQLite, JWT, BcryptJS, Nodemon) dengan:
+    npm install
+
+LANGKAH 2.5: Inisialisasi dan Seeding Database
+- Setelah proses instalasi selesai, jalankan perintah seeding untuk membuat
+  database SQLite lokal dan mengisi data demonstrasi awal (seperti pengguna simulasi
+  dan modul materi):
+    npm run seed
+- Setelah selesai, file database baru bernama `nerva.db` akan terbentuk di dalam
+  folder `server`.
+
+--------------------------------------------------------------------------------
+3. CARA MENJALANKAN APLIKASI
+--------------------------------------------------------------------------------
+Untuk menjalankan aplikasi secara utuh, Anda perlu menjalankan Backend Server dan
+Frontend Client secara bersamaan. Disarankan menggunakan dua jendela terminal/tab
+terpisah di VS Code atau OS Anda.
+
+BAGIAN A: Menjalankan Backend Server (API & Database)
+1. Buka terminal baru dan arahkan ke folder `server` (jika belum berada di sana).
+2. Jalankan perintah berikut untuk mode pengembangan (dengan auto-restart nodemon):
+     npm run dev
+   (Atau jika ingin menjalankan secara normal tanpa auto-restart: `npm start`)
+3. Server backend akan berjalan di: http://localhost:5000
+
+BAGIAN B: Menjalankan Frontend Client (Interface)
+1. Buka terminal baru dan pastikan berada di folder utama/root proyek `nerva`.
+2. Jalankan perintah berikut untuk memulai server development Vite:
+     npm run dev
+3. Di layar terminal akan muncul alamat server lokal Anda. Biasanya berjalan di:
+     http://localhost:5173
+4. Buka peramban (browser) Anda dan akses alamat tersebut.
+
+--------------------------------------------------------------------------------
+4. INFORMASI AKUN DEMO / UJI COBA
+--------------------------------------------------------------------------------
+Aplikasi NERVA telah dilengkapi dengan data demo siap pakai. Anda dapat masuk
+menggunakan salah satu akun uji coba di bawah ini pada halaman login:
+
+A. AKUN MAHASISWA (Untuk mencoba simulasi N-Smart, N-Labs, N-Rush, dll.)
+   - Email    : mahasiswa@nerva.id
+   - Password : nerva123
+
+B. AKUN DOSEN (Untuk mencoba panel pengawasan nilai dan perkembangan mahasiswa.)
+   - Email    : dosen@nerva.id
+   - Password : nerva123
+
+(Alternatif: Anda juga dapat menggunakan tombol "Quick Login" yang tersedia di
+ halaman login atau melakukan registrasi akun baru melalui menu Register).
+
+--------------------------------------------------------------------------------
+5. INTEGRASI & PENGATURAN GOOGLE GEMINI AI
+--------------------------------------------------------------------------------
+Fitur simulasi AI di NERVA (AI Tutor Chat, N-Sense Feedback, dan N-Grade Assessment)
+membutuhkan koneksi API Google Gemini. Jika Anda belum menyiapkannya di file `.env`:
+1. Masuk ke aplikasi sebagai mahasiswa.
+2. Di pojok kanan bawah, klik ikon Widget Pengaturan AI (berlogo Gir atau Sparkles).
+3. Masukkan API Key Anda pada kolom yang disediakan.
+4. Pilih model AI yang diinginkan (default: `gemini-2.0-flash`).
+5. Simpan pengaturan. Data akan tersimpan dengan aman secara lokal di peramban Anda.
+
+--------------------------------------------------------------------------------
+6. PENYELESAIAN MASALAH (TROUBLESHOOTING)
+--------------------------------------------------------------------------------
+- Masalah: Port 5000 atau 5173 sudah digunakan aplikasi lain.
+  Solusi : Matikan aplikasi lain yang menggunakan port tersebut atau ubah konfigurasi port
+           di `server/server.js` untuk backend, dan `vite.config.js` untuk frontend.
+- Masalah: Error saat memasang modul `sqlite3` (node-gyp / visual studio build tools).
+  Solusi : Pastikan Node.js Anda kompatibel dengan SQLite3. Jika terjadi kegagalan build,
+           coba gunakan versi Node.js LTS terbaru atau lakukan `npm rebuild sqlite3`.
+- Masalah: Respon AI tidak muncul atau error "API_KEY_INVALID".
+  Solusi : Pastikan API Key Gemini yang Anda masukkan sudah benar dan aktif. Cek konsol
+           developer browser (tekan F12) untuk melihat pesan kesalahan lebih detail.
+
+================================================================================
+                         TERIMA KASIH & SELAMAT MENCOBA!
+================================================================================

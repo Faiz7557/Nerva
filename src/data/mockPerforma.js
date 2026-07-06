@@ -9,8 +9,8 @@ export const performaMahasiswa = {
   progressFitur: [
     { nama: "N-DC", progress: 100, selesai: 4, total: 4 },
     { nama: "N-Labs", progress: 65, selesai: 12, total: 16 },
-    { nama: "N-Sync", progress: 50, selesai: 1, total: 2 },
     { nama: "N-Rush", progress: 0, selesai: 0, total: 3 },
+    { nama: "N-Sync", progress: 50, selesai: 1, total: 2 },
     { nama: "N-Smart", progress: 30, selesai: 1, total: 3 },
     { nama: "N-Track", progress: 100, selesai: 1, total: 1 }
   ],
@@ -31,9 +31,9 @@ export const dataMahasiswaDosen = [
     progressFitur: [
       { nama: "N-DC", progress: 100, selesai: 4, total: 4 },
       { nama: "N-Labs", progress: 88, selesai: 14, total: 16 },
+      { nama: "N-Rush", progress: 33, selesai: 1, total: 3 },
       { nama: "N-Sync", progress: 100, selesai: 2, total: 2 },
       { nama: "N-Smart", progress: 67, selesai: 2, total: 3 },
-      { nama: "N-Rush", progress: 33, selesai: 1, total: 3 },
     ],
     riwayatSesi: [
       { fitur: "N-Smart", judul: "Sesak Napas Akut", skor: 85, waktu: "1 jam lalu", status: "selesai" },
@@ -51,9 +51,9 @@ export const dataMahasiswaDosen = [
     progressFitur: [
       { nama: "N-DC", progress: 100, selesai: 4, total: 4 },
       { nama: "N-Labs", progress: 55, selesai: 9, total: 16 },
+      { nama: "N-Rush", progress: 0, selesai: 0, total: 3 },
       { nama: "N-Sync", progress: 50, selesai: 1, total: 2 },
       { nama: "N-Smart", progress: 33, selesai: 1, total: 3 },
-      { nama: "N-Rush", progress: 0, selesai: 0, total: 3 },
     ],
     riwayatSesi: [
       { fitur: "N-Smart", judul: "Nyeri Dada Akut", skor: 62, waktu: "3 jam lalu", status: "selesai" },
@@ -70,9 +70,9 @@ export const dataMahasiswaDosen = [
     progressFitur: [
       { nama: "N-DC", progress: 100, selesai: 4, total: 4 },
       { nama: "N-Labs", progress: 25, selesai: 4, total: 16 },
+      { nama: "N-Rush", progress: 0, selesai: 0, total: 3 },
       { nama: "N-Sync", progress: 0, selesai: 0, total: 2 },
       { nama: "N-Smart", progress: 0, selesai: 0, total: 3 },
-      { nama: "N-Rush", progress: 0, selesai: 0, total: 3 },
     ],
     riwayatSesi: [
       { fitur: "N-Labs", judul: "Triase START", skor: null, waktu: "1 hari lalu", status: "dibaca" },
@@ -88,9 +88,9 @@ export const dataMahasiswaDosen = [
     progressFitur: [
       { nama: "N-DC", progress: 100, selesai: 4, total: 4 },
       { nama: "N-Labs", progress: 100, selesai: 16, total: 16 },
+      { nama: "N-Rush", progress: 67, selesai: 2, total: 3 },
       { nama: "N-Sync", progress: 100, selesai: 2, total: 2 },
       { nama: "N-Smart", progress: 100, selesai: 3, total: 3 },
-      { nama: "N-Rush", progress: 67, selesai: 2, total: 3 },
     ],
     riwayatSesi: [
       { fitur: "N-Rush", judul: "Level 2 IGD", skor: 88, waktu: "30 menit lalu", status: "selesai" },
@@ -108,9 +108,9 @@ export const dataMahasiswaDosen = [
     progressFitur: [
       { nama: "N-DC", progress: 100, selesai: 4, total: 4 },
       { nama: "N-Labs", progress: 18, selesai: 3, total: 16 },
+      { nama: "N-Rush", progress: 0, selesai: 0, total: 3 },
       { nama: "N-Sync", progress: 0, selesai: 0, total: 2 },
       { nama: "N-Smart", progress: 33, selesai: 1, total: 3 },
-      { nama: "N-Rush", progress: 0, selesai: 0, total: 3 },
     ],
     riwayatSesi: [
       { fitur: "N-Smart", judul: "Pasien Sesak Napas", skor: 55, waktu: "2 hari lalu", status: "selesai" },

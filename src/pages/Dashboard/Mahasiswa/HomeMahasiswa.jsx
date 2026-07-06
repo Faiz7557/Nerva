@@ -13,8 +13,8 @@ import { HiAcademicCap, HiShieldCheck, HiLightBulb, HiArrowRight } from 'react-i
 const fiturList = [
   { key: 'ndc', icon: '💡', nama: 'N-DC', desc: 'NERVA Digital Center', path: '/dashboard/ndc' },
   { key: 'nlabs', icon: '📚', nama: 'N-Labs', desc: 'Integrated Simulation-Based Learning', path: '/dashboard/nlabs' },
-  { key: 'nsync', icon: '🔗', nama: 'N-Sync', desc: 'Low-Cost Hybrid Simulation', path: '/dashboard/nsync' },
   { key: 'nrush', icon: '🔥', nama: 'N-Rush', desc: 'Immersive Emergency Reality', path: '/dashboard/nrush' },
+  { key: 'nsync', icon: '🔗', nama: 'N-Sync', desc: 'Low-Cost Hybrid Simulation', path: '/dashboard/nsync' },
   { key: 'nsmart', icon: '⚡', nama: 'N-Smart', desc: 'Adaptive Clinical Case Training', path: '/dashboard/nsmart' },
   { key: 'ntrack', icon: '📊', nama: 'N-Track', desc: 'Competency Analytics', path: '/dashboard/ntrack' },
   { key: 'ngrade', icon: '🎓', nama: 'N-Grade', desc: 'Competency Recognition', path: '/dashboard/ngrade' },

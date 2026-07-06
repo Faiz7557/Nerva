@@ -37,7 +37,7 @@ const NLabs = () => {
               : 'border-transparent text-nerva-darkgray hover:text-nerva-royal'
           }`}
         >
-          <span>📚</span> Smart Clinical Library
+          <span>📚</span> N-Labs Library
         </button>
         <button
           onClick={() => handleTabChange('procedure')}

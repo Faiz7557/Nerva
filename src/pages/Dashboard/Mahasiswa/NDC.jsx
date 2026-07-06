@@ -106,7 +106,7 @@ const NDC = () => {
       <div className="flex justify-between items-center max-sm:flex-col max-sm:items-start max-sm:gap-4">
         <div>
           <h1 className="section-title flex items-center gap-2">
-            <HiLightBulb className="text-amber-400" /> N-DC (Nursing Digital Center)
+            <HiLightBulb className="text-amber-400" /> N-DC (Nerva Digital Center)
           </h1>
           <p className="section-subtitle">
             Digital Competency & Literacy — Tingkatkan literasi digital Anda sebagai perawat modern di era transformasi digital kesehatan.

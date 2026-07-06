@@ -14,10 +14,10 @@ const fadeUp = {
 };
 
 const fiturNerva = [
-  { icon: '📚', nama: 'N-Labs', desc: 'Integrated Simulation Learning — Akses Smart Library, SOP interaktif, dan simulasi keterampilan virtual.', color: 'from-blue-500 to-blue-700' },
+  { icon: '📚', nama: 'N-Labs', desc: 'Integrated Simulation Learning — Akses N-Labs Library, SOP interaktif, dan simulasi keterampilan virtual.', color: 'from-blue-500 to-blue-700' },
+  { icon: '🔥', nama: 'N-Rush', desc: 'Immersive Emergency Reality — Kelola IGD yang sibuk dengan triase multi-pasien darurat simultan.', color: 'from-orange-500 to-red-600' },
   { icon: '🔗', nama: 'N-Sync', desc: 'Low-Cost Hybrid Simulation — Integrasikan manekin fisik hemat biaya dengan sensor dan aplikasi digital.', color: 'from-teal-500 to-teal-700' },
   { icon: '⚡', nama: 'N-Smart', desc: 'Adaptive Clinical Case Training — Uji asuhan keperawatan kognitif dengan feedback asisten AI Tutor cerdas.', color: 'from-yellow-500 to-orange-600' },
-  { icon: '🔥', nama: 'N-Rush', desc: 'Immersive Emergency Reality — Kelola IGD yang sibuk dengan triase multi-pasien darurat simultan.', color: 'from-orange-500 to-red-600' },
   { icon: '💡', nama: 'N-DC', desc: 'NERVA Digital Center — Latih kompetensi literasi digital, validasi informasi, dan etika SIMRS.', color: 'from-indigo-500 to-indigo-700' },
   { icon: '📊', nama: 'N-Track', desc: 'Competency Analytics — Pelacakan analitik peta kekuatan kompetensi kelas secara real-time.', color: 'from-green-500 to-green-700' },
   { icon: '🎓', nama: 'N-Grade', desc: 'Competency Recognition — Dapatkan pengakuan kompetensi dengan sertifikat digital tervalidasi blockchain.', color: 'from-purple-500 to-purple-700' },
@@ -27,8 +27,8 @@ const alurBelajar = [
   { no: 1, icon: '📚', label: 'Edukasi Klinis & SOP', desc: 'N-Labs' },
   { no: 2, icon: '💡', label: 'Literasi Digital', desc: 'N-DC' },
   { no: 3, icon: '⚡', label: 'Latihan Kasus AI', desc: 'N-Smart' },
-  { no: 4, icon: '🔗', label: 'Simulasi Hibrida', desc: 'N-Sync' },
-  { no: 5, icon: '🔥', label: 'Triase IGD Cepat', desc: 'N-Rush' },
+  { no: 4, icon: '🔥', label: 'Triase IGD Cepat', desc: 'N-Rush' },
+  { no: 5, icon: '🔗', label: 'Simulasi Hibrida', desc: 'N-Sync' },
   { no: 6, icon: '📊', label: 'Analisis Kompetensi', desc: 'N-Track' },
   { no: 7, icon: '🎓', label: 'Sertifikat Blockchain', desc: 'N-Grade' },
 ];

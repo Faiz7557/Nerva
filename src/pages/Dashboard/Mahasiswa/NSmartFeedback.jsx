@@ -247,7 +247,7 @@ const NSmartFeedback = () => {
                 {rec.score < 70 ? (
                   <>
                     <p className="text-xs text-gray-300">
-                      Skor Anda masih di bawah Kriteria Ketuntasan Minimal (70%). Nerix menyarankan Anda untuk mempelajari materi teoritis dan SOP penanganan yang relevan di Smart Clinical Library sebelum mengulangi kuis kasus ini.
+                      Skor Anda masih di bawah Kriteria Ketuntasan Minimal (70%). Nerix menyarankan Anda untuk mempelajari materi teoritis dan SOP penanganan yang relevan di N-Labs Library sebelum mengulangi kuis kasus ini.
                     </p>
                     {/* Link to recommended material */}
                     <button

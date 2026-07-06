@@ -97,24 +97,23 @@ const HomeDosen = () => {
   // Dynamic feature usage calculation
   const featureCounts = {
     'N-Labs': 0,
-    'N-Path': 0,
-    'N-Smart': 0,
-    'N-Case': 0,
     'N-Rush': 0,
     'N-Sync': 0,
+    'N-Smart': 0,
     'N-DC': 0,
+    'N-Track': 0,
     'N-Grade': 0,
   };
 
   dynamicStudents.forEach(st => {
     if (st.riwayatSesi) {
       st.riwayatSesi.forEach(sesi => {
-        const fit = sesi.fitur;
+        let fit = sesi.fitur;
+        if (fit === 'Simulasi' || fit === 'N-Path') fit = 'N-Labs';
+        else if (fit === 'N-Case') fit = 'N-Smart';
+        
         if (fit in featureCounts) {
           featureCounts[fit]++;
-        } else {
-          if (fit === 'Simulasi') featureCounts['N-Labs']++;
-          else if (fit === 'N-Case') featureCounts['N-Smart']++;
         }
       });
     }
@@ -122,12 +121,11 @@ const HomeDosen = () => {
 
   const featureUsageData = [
     { name: 'N-Labs', value: 30 + featureCounts['N-Labs'] },
-    { name: 'N-Path', value: 25 + featureCounts['N-Path'] },
-    { name: 'N-Smart', value: 20 + featureCounts['N-Smart'] },
-    { name: 'N-Case', value: 15 + featureCounts['N-Case'] },
-    { name: 'N-Rush', value: 10 + featureCounts['N-Rush'] },
-    { name: 'N-Sync', value: 5 + featureCounts['N-Sync'] },
+    { name: 'N-Rush', value: 20 + featureCounts['N-Rush'] },
+    { name: 'N-Sync', value: 15 + featureCounts['N-Sync'] },
+    { name: 'N-Smart', value: 25 + featureCounts['N-Smart'] },
     { name: 'N-DC', value: 12 + featureCounts['N-DC'] },
+    { name: 'N-Track', value: 10 + featureCounts['N-Track'] },
     { name: 'N-Grade', value: 8 + featureCounts['N-Grade'] },
   ];
 
@@ -199,7 +197,7 @@ const HomeDosen = () => {
   }));
 
   const mockActivities = [
-    { nama: 'Dian Pratama', aksi: 'Menyelesaikan N-Case: Henti Jantung', waktu: '30 menit lalu', skor: 91 },
+    { nama: 'Dian Pratama', aksi: 'Menyelesaikan N-Smart: Henti Jantung', waktu: '30 menit lalu', skor: 91 },
     { nama: 'Budi Santoso', aksi: 'Bermain N-Rush Level 2', waktu: '3 jam lalu', skor: 75 },
     { nama: 'Citra Dewi', aksi: 'Menyelesaikan N-Grade Assessment', waktu: '5 jam lalu', skor: 68 },
     { nama: 'Fajar Hidayat', aksi: 'Selesai N-DC: Validasi Informasi', waktu: '1 hari lalu', skor: 82 },

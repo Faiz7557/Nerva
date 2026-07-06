@@ -25,9 +25,9 @@ const NTrack = () => {
   const progressData = [
     { nama: "N-DC", progress: progressFitur.ndc || 0, selesai: (progressFitur.ndc || 0) >= 100 ? 4 : 2, total: 4 },
     { nama: "N-Labs", progress: progressFitur.nlabs || 0, selesai: Math.round((progressFitur.nlabs || 0) / 6.25), total: 16 },
+    { nama: "N-Rush", progress: progressFitur.nrush || 0, selesai: (progressFitur.nrush || 0) > 0 ? 3 : 0, total: 3 },
     { nama: "N-Sync", progress: progressFitur.nsync || 0, selesai: (progressFitur.nsync || 0) > 0 ? 2 : 1, total: 2 },
     { nama: "N-Smart", progress: progressFitur.nsmart || 0, selesai: (progressFitur.nsmart || 0) > 0 ? 3 : 1, total: 3 },
-    { nama: "N-Rush", progress: progressFitur.nrush || 0, selesai: (progressFitur.nrush || 0) > 0 ? 3 : 0, total: 3 },
   ];
 
   const performaDinamis = {

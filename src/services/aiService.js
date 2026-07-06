@@ -266,8 +266,8 @@ ${accuracy < 70 ? '• Perkuat pemahaman tentang algoritma penanganan kegawatdar
 
 📚 **SUMBER BELAJAR**
 • Materi "Triase Sistem START" di N-Labs
-• SOP "Penanganan Pasien Kritis" di N-Path
-• Kasus klinis serupa di N-Case
+• SOP "Penanganan Pasien Kritis" di N-Labs
+• Kasus klinis serupa di N-Smart
 
 🎯 **TARGET SESI BERIKUTNYA**
 Capai skor minimal ${Math.min(score + 15, 100)}/100 dengan akurasi keputusan di atas ${Math.min(accuracy + 10, 100)}%`;
@@ -292,7 +292,7 @@ const generateFallbackAssessment = (answers) => {
     feedback: `Skor keseluruhan: ${score}/100. ${score >= 70 ? 'Performa baik!' : 'Masih perlu peningkatan di beberapa area.'}`,
     strengths: ['Menyelesaikan assessment dengan baik', 'Menunjukkan pemahaman dasar kompetensi'],
     improvements: ['Tingkatkan clinical reasoning', 'Perkuat emergency decision making'],
-    recommendations: ['Latih lebih banyak kasus di N-Case', 'Ulangi materi di N-Labs'],
+    recommendations: ['Latih lebih banyak kasus di N-Smart', 'Ulangi materi di N-Labs'],
     learningPath: ['Mulai dari N-Labs materi kedaruratan', 'Lanjut ke N-Rush untuk latihan emergency'],
   };
 };
