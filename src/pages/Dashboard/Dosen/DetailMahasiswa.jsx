@@ -140,7 +140,7 @@ const DetailMahasiswa = () => {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {[
           { label: 'Akurasi', value: `${mhs.akurasi}%`, color: mhs.akurasi >= 80 ? 'text-nerva-green' : mhs.akurasi >= 60 ? 'text-nerva-yellow' : 'text-nerva-red', icon: '🎯' },
-          { label: 'Patient Safety', value: `${mhs.patientSafety}%`, color: mhs.patientSafety >= 80 ? 'text-nerva-green' : 'text-nerva-yellow', icon: '🛡️' },
+          { label: 'Patient Safety', value: `${mhs.patientSafety}%`, color: mhs.patientSafety >= 80 ? 'text-nerva-green' : mhs.patientSafety >= 60 ? 'text-nerva-yellow' : 'text-nerva-red', icon: '🛡️' },
           { label: 'Sesi Selesai', value: `${mhs.riwayatSesi?.filter(s => s.status === 'selesai').length || 0}`, color: 'text-nerva-royal', icon: '📋' },
           { label: 'Avg Skor', value: `${Math.round(mhs.riwayatSesi?.filter(s => s.skor).reduce((a, s) => a + s.skor, 0) / (mhs.riwayatSesi?.filter(s => s.skor).length || 1))}%`, color: 'text-nerva-royal', icon: '📊' },
         ].map((stat, i) => (

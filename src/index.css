@@ -137,3 +137,9 @@
     min-height: 44px;
   }
 }
+
+@keyframes dash {
+  to {
+    stroke-dashoffset: -1000;
+  }
+}

@@ -79,7 +79,7 @@ const NTrackDosenGrade = () => {
   return (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="space-y-6">
       <div className="flex items-center justify-between">
-        <button onClick={() => navigate('/dosen/home')} className="flex items-center gap-2 text-nerva-darkgray hover:text-white text-sm">
+        <button onClick={() => navigate('/dosen/home')} className="flex items-center gap-2 text-nerva-darkgray hover:text-nerva-royal transition-colors text-sm font-medium">
           <HiArrowLeft /> Kembali
         </button>
         <button 
@@ -103,32 +103,32 @@ const NTrackDosenGrade = () => {
       {/* Summary */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <div className="card p-4 text-center">
-          <p className="text-xl font-bold text-white">{students.length}</p>
-          <p className="text-[10px] text-nerva-darkgray">Total Mahasiswa</p>
+          <p className="text-2xl font-bold text-nerva-navy">{students.length}</p>
+          <p className="text-xs text-nerva-darkgray mt-1">Total Mahasiswa</p>
         </div>
         <div className="card p-4 text-center">
-          <p className="text-xl font-bold text-nerva-teal">
+          <p className="text-2xl font-bold text-nerva-teal">
             {Math.round(students.reduce((s, st) => s + st.avgScore, 0) / students.length)}
           </p>
-          <p className="text-[10px] text-nerva-darkgray">Rata-rata Kelas</p>
+          <p className="text-xs text-nerva-darkgray mt-1">Rata-rata Kelas</p>
         </div>
         <div className="card p-4 text-center">
-          <p className="text-xl font-bold text-green-400">{eligibleCount}</p>
-          <p className="text-[10px] text-nerva-darkgray">Eligible Sertifikat</p>
+          <p className="text-2xl font-bold text-nerva-green">{eligibleCount}</p>
+          <p className="text-xs text-nerva-darkgray mt-1">Eligible Sertifikat</p>
         </div>
         <div className="card p-4 text-center">
-          <p className="text-xl font-bold text-red-400">{students.length - eligibleCount}</p>
-          <p className="text-[10px] text-nerva-darkgray">Belum Eligible</p>
+          <p className="text-2xl font-bold text-nerva-red">{students.length - eligibleCount}</p>
+          <p className="text-xs text-nerva-darkgray mt-1">Belum Eligible</p>
         </div>
       </div>
 
       {/* Class Radar */}
       <div className="card p-5">
-        <h3 className="text-sm font-bold text-white mb-3">📊 Peta Kompetensi Kelas (Rata-rata)</h3>
+        <h3 className="text-sm font-bold text-nerva-navy mb-3">📊 Peta Kompetensi Kelas (Rata-rata)</h3>
         <div className="w-full h-64">
           <ResponsiveContainer>
             <RadarChart data={radarData}>
-              <PolarGrid stroke="#1A3A6E" />
+              <PolarGrid stroke="#E5E7EB" />
               <PolarAngleAxis dataKey="area" tick={{ fontSize: 9, fill: '#8896A6' }} />
               <PolarRadiusAxis angle={30} domain={[0, 100]} tick={{ fontSize: 8, fill: '#8896A6' }} />
               <Radar name="Rata-rata Kelas" dataKey="Rata-rata Kelas" stroke="#0ABFBC" fill="#0ABFBC" fillOpacity={0.3} />
@@ -141,13 +141,13 @@ const NTrackDosenGrade = () => {
 
       {/* Student Table */}
       <div className="card p-5">
-        <h3 className="text-sm font-bold text-white mb-3">📋 Skor Per Mahasiswa</h3>
+        <h3 className="text-sm font-bold text-nerva-navy mb-3">📋 Skor Per Mahasiswa</h3>
         <div className="overflow-x-auto">
           <table className="w-full text-xs">
             <thead>
-              <tr className="border-b border-nerva-blue/20">
+              <tr className="border-b border-nerva-light">
                 <th className="text-left py-2 px-2 text-nerva-darkgray font-medium">Nama</th>
-                <th className="text-center py-2 px-1 text-nerva-darkgray font-medium cursor-pointer hover:text-white"
+                <th className="text-center py-2 px-1 text-nerva-darkgray font-medium cursor-pointer hover:text-nerva-navy"
                   onClick={() => toggleSort('avgScore')}>
                   <span className="flex items-center justify-center gap-0.5">
                     Skor {sortBy === 'avgScore' && (sortDir === 'desc' ? <HiChevronDown /> : <HiChevronUp />)}
@@ -163,29 +163,29 @@ const NTrackDosenGrade = () => {
             </thead>
             <tbody>
               {sorted.map(st => (
-                <tr key={st.id} className="border-b border-nerva-blue/10 hover:bg-nerva-blue/5 cursor-pointer"
+                <tr key={st.id} className="border-b border-nerva-light/50 hover:bg-nerva-gray cursor-pointer"
                   onClick={() => navigate(`/dosen/mahasiswa/${st.id}`)}>
-                  <td className="py-2 px-2 text-white font-medium">{st.nama}</td>
-                  <td className="py-2 px-1 text-center">
-                    <span className={`font-bold ${st.avgScore >= 80 ? 'text-green-400' : st.avgScore >= 60 ? 'text-yellow-400' : 'text-red-400'}`}>
+                  <td className="py-2.5 px-2 text-nerva-navy font-semibold">{st.nama}</td>
+                  <td className="py-2.5 px-1 text-center font-bold">
+                    <span className={`${st.avgScore >= 80 ? 'text-nerva-green' : st.avgScore >= 60 ? 'text-nerva-yellow' : 'text-nerva-red'}`}>
                       {st.avgScore}
                     </span>
                   </td>
                   {competencyAreas.map(area => (
-                    <td key={area.id} className="py-2 px-1 text-center">
+                    <td key={area.id} className="py-2.5 px-1 text-center font-semibold">
                       <span className={`${
-                        st.competency[area.id] >= 80 ? 'text-green-400' :
-                        st.competency[area.id] >= 70 ? 'text-yellow-400' : 'text-red-400'
+                        st.competency[area.id] >= 80 ? 'text-nerva-green' :
+                        st.competency[area.id] >= 70 ? 'text-nerva-yellow' : 'text-nerva-red'
                       }`}>
                         {st.competency[area.id]}
                       </span>
                     </td>
                   ))}
-                  <td className="py-2 px-1 text-center">
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      st.eligible ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'
+                  <td className="py-2.5 px-1 text-center">
+                    <span className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
+                      st.eligible ? 'bg-green-100 text-nerva-green' : 'bg-red-100 text-nerva-red'
                     }`}>
-                      {st.eligible ? '✅' : '❌'}
+                      {st.eligible ? 'Eligible' : 'Ineligible'}
                     </span>
                   </td>
                 </tr>
@@ -197,22 +197,22 @@ const NTrackDosenGrade = () => {
 
       {/* Weak Areas */}
       <div className="card p-5">
-        <h3 className="text-sm font-bold text-white mb-3">⚠️ Area Kompetensi Terendah Kelas</h3>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <h3 className="text-sm font-bold text-nerva-navy mb-3">⚠️ Area Kompetensi Terendah Kelas</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {competencyAreas
             .sort((a, b) => classAvg[a.id] - classAvg[b.id])
             .slice(0, 4)
             .map(area => (
-              <div key={area.id} className="flex items-center gap-3 p-3 rounded-xl bg-nerva-blue/5 border border-nerva-blue/20">
+              <div key={area.id} className="flex items-center gap-3 p-3 rounded-xl bg-nerva-gray border border-nerva-light hover:shadow-sm transition-all">
                 <span className="text-xl">{area.icon}</span>
                 <div className="flex-1">
-                  <p className="text-xs text-white font-medium">{area.nama}</p>
-                  <div className="w-full bg-nerva-blue/20 rounded-full h-1.5 mt-1">
-                    <div className={`h-1.5 rounded-full ${classAvg[area.id] >= 70 ? 'bg-yellow-500' : 'bg-red-500'}`}
+                  <p className="text-xs text-nerva-navy font-semibold">{area.nama}</p>
+                  <div className="w-full bg-nerva-light rounded-full h-2 mt-1.5">
+                    <div className={`h-2 rounded-full ${classAvg[area.id] >= 70 ? 'bg-nerva-yellow' : 'bg-nerva-red'}`}
                       style={{ width: `${classAvg[area.id]}%` }} />
                   </div>
                 </div>
-                <span className={`text-sm font-bold ${classAvg[area.id] >= 70 ? 'text-yellow-400' : 'text-red-400'}`}>
+                <span className={`text-sm font-bold ${classAvg[area.id] >= 70 ? 'text-nerva-yellow' : 'text-nerva-red'}`}>
                   {classAvg[area.id]}
                 </span>
               </div>
